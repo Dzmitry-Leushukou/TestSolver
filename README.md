@@ -37,8 +37,60 @@ Open `bin/.env` in any text editor and fill it in:
 | `AI_API_KEY` | your API key |
 | `AI_MODEL` | a model that understands images, e.g. `gpt-4o-mini` |
 | `AI_PROMPT` | what to ask about the screenshot |
-| `AI_HOTKEY` | key combination, e.g. `Ctrl+Shift+S`, or `LShift+RShift` for both Shift keys |
+| `AI_HOTKEY` | key combination, e.g. `Ctrl+Shift+S`, `LShift+RShift` or `Mouse4` (see [Hotkeys](#hotkeys)) |
 | `SAVE_SCREENSHOTS` | `1` to save screenshots into `bin/screenshots` |
+
+## Hotkeys
+
+A hotkey is up to one **key or mouse button**, plus any number of **modifiers**,
+joined with `+`. Case and spaces don't matter: `ctrl + shift + s` works too.
+
+**Modifiers**
+
+| Name | Also accepted | Left / right only |
+|---|---|---|
+| `Ctrl` | `Control` | `LCtrl`, `RCtrl` |
+| `Shift` | | `LShift`, `RShift` |
+| `Alt` | `Option` | `LAlt`, `RAlt` |
+| `Win` | `Cmd`, `Command`, `Meta`, `Super` | `LWin`, `RWin` |
+
+`Shift` means either Shift key; `LShift` means only the left one. `Left`/`Right`
+work as prefixes too: `LeftShift`, `RightAlt`. The modifiers must match exactly:
+`Ctrl+S` does not fire while Shift is also held.
+
+**Keys**
+
+| Group | Names |
+|---|---|
+| Letters | `A` - `Z` |
+| Digits | `0` - `9` (top row) |
+| Function keys | `F1` - `F24` |
+| Other | `Space`, `Enter`, `Tab`, `Escape` (or `Esc`), `Backspace` |
+
+Keys are matched by their physical position, so any keyboard layout works.
+
+**Mouse buttons**
+
+| Name | Button |
+|---|---|
+| `Mouse1` | left |
+| `Mouse2` | right |
+| `Mouse3` | middle (wheel click) |
+| `Mouse4` | side button, usually "back" |
+| `Mouse5` | side button, usually "forward" |
+
+Mice with more than 5 buttons: Windows itself only knows these 5. Map the extra
+button to a key such as `F13`-`F24` in the mouse's own software, then use that key.
+
+**Rules**
+
+- Without modifiers, only `F1`-`F24` and `Mouse3`-`Mouse5` may be used. Plain
+  letters would fire while typing, `Mouse1`/`Mouse2` on every click.
+- A hotkey of modifiers only needs at least two of them, e.g. `LShift+RShift`
+  or `Ctrl+Alt`.
+- One key or mouse button at most: `Ctrl+S+D` is not allowed.
+
+Examples: `Ctrl+Shift+S`, `LShift+RShift`, `Alt+Q`, `F8`, `Mouse4`, `Ctrl+Mouse5`, `RAlt+Space`.
 
 ## 3. Run
 
@@ -63,6 +115,7 @@ combination, and a few seconds later the answer shows up in the program window.
 | `API error 400/404` | wrong `AI_MODEL`, or the model does not understand images |
 | `Failed to connect` | wrong `AI_BASE_URL` or no internet |
 
-The key combination also reaches the active window. Pick one that does nothing
-there: in editors, for example, `Ctrl+Shift+S` means "Save As". `LShift+RShift`
-is a safe choice: almost no program reacts to both Shift keys.
+The hotkey also reaches the active window. Pick one that does nothing there:
+in editors, for example, `Ctrl+Shift+S` means "Save As", and in browsers `Mouse4`
+means "Back". `LShift+RShift` is a safe choice: almost no program reacts to both
+Shift keys.

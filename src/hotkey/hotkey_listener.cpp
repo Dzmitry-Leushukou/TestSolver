@@ -6,6 +6,7 @@
 
 #include <cstdarg>
 #include <cstdio>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -59,32 +60,50 @@ bool isModifierKey(std::uint16_t keyCode) {
     }
 }
 
-// The key whose press can complete the hotkey: its main key, or for a
-// modifiers-only hotkey such as "LShift+RShift", any modifier key.
-bool isTriggerKey(std::uint16_t keyCode, const Hotkey& hotkey) {
-    return hotkey.keyCode ? keyCode == *hotkey.keyCode : isModifierKey(keyCode);
+// A key or mouse button press/release, extracted from a libuiohook event.
+struct ButtonEvent {
+    Trigger input;
+    bool pressed = false;
+};
+
+std::optional<ButtonEvent> toButtonEvent(const uiohook_event& event) {
+    switch (event.type) {
+        case EVENT_KEY_PRESSED:
+        case EVENT_KEY_RELEASED:
+            return ButtonEvent{{InputDevice::Keyboard, event.data.keyboard.keycode},
+                               event.type == EVENT_KEY_PRESSED};
+        case EVENT_MOUSE_PRESSED:
+        case EVENT_MOUSE_RELEASED:
+            return ButtonEvent{{InputDevice::Mouse, event.data.mouse.button},
+                               event.type == EVENT_MOUSE_PRESSED};
+        default:
+            return std::nullopt;  // mouse moves, wheel, typed characters...
+    }
+}
+
+// The input whose press can complete the hotkey: its key or mouse button, or
+// for a modifiers-only hotkey such as "LShift+RShift", any modifier key.
+bool isTriggerInput(const Trigger& input, const Hotkey& hotkey) {
+    if (hotkey.trigger) {
+        return input == *hotkey.trigger;
+    }
+    return input.device == InputDevice::Keyboard && isModifierKey(input.code);
 }
 
 void dispatchEvent(uiohook_event* const event) {
     if (state.hotkey == nullptr) {
         return;
     }
-    const bool isOurKey = isTriggerKey(event->data.keyboard.keycode, *state.hotkey);
+    const std::optional<ButtonEvent> button = toButtonEvent(*event);
+    if (!button || !isTriggerInput(button->input, *state.hotkey)) {
+        return;
+    }
 
-    switch (event->type) {
-        case EVENT_KEY_PRESSED:
-            if (isOurKey && !state.comboHeld && modifiersMatch(event->mask, *state.hotkey)) {
-                state.comboHeld = true;
-                (*state.onPressed)();
-            }
-            break;
-        case EVENT_KEY_RELEASED:
-            if (isOurKey) {
-                state.comboHeld = false;
-            }
-            break;
-        default:
-            break;
+    if (!button->pressed) {
+        state.comboHeld = false;
+    } else if (!state.comboHeld && modifiersMatch(event->mask, *state.hotkey)) {
+        state.comboHeld = true;
+        (*state.onPressed)();
     }
 }
 

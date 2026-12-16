@@ -16,10 +16,21 @@ enum class ModifierSide : std::uint8_t {
     Both,   // both keys at once, e.g. "LShift+RShift"
 };
 
-// A global keyboard shortcut such as "Ctrl+Shift+S" or "LShift+RShift".
-//
-// `keyCode` is a libuiohook virtual key code (VC_*). These codes describe the
-// physical key position, so the shortcut works with any keyboard layout.
+enum class InputDevice : std::uint8_t { Keyboard, Mouse };
+
+// The non-modifier part of a hotkey: one keyboard key or one mouse button.
+struct Trigger {
+    InputDevice device = InputDevice::Keyboard;
+
+    // Keyboard: libuiohook key code (VC_*). These codes describe the physical
+    // key position, so the hotkey works with any keyboard layout.
+    // Mouse: libuiohook button number, MOUSE_BUTTON1 (left) to MOUSE_BUTTON5.
+    std::uint16_t code = 0;
+
+    bool operator==(const Trigger&) const = default;
+};
+
+// A global shortcut such as "Ctrl+Shift+S", "LShift+RShift" or "Ctrl+Mouse4".
 struct Hotkey {
     ModifierSide ctrl = ModifierSide::None;
     ModifierSide shift = ModifierSide::None;
@@ -27,7 +38,7 @@ struct Hotkey {
     ModifierSide meta = ModifierSide::None;  // Win on Windows, Cmd on macOS, Super on Linux
 
     // Empty for a modifiers-only hotkey: it fires once all modifiers are down.
-    std::optional<std::uint16_t> keyCode;
+    std::optional<Trigger> trigger;
 
     std::string text;  // normalized, e.g. "Ctrl+Shift+S"
 };

@@ -15,34 +15,46 @@
 namespace th {
 namespace {
 
-struct KeyName {
-    std::string_view name;
-    std::uint16_t code;
+struct TriggerName {
+    std::string_view name;  // upper case, as matched against the config
+    Trigger trigger;
 };
 
-#define TH_KEY(name) KeyName{#name, VC_##name}
+constexpr TriggerName key(std::string_view name, std::uint16_t code) {
+    return {name, {InputDevice::Keyboard, code}};
+}
+constexpr TriggerName mouse(std::string_view name, std::uint16_t button) {
+    return {name, {InputDevice::Mouse, button}};
+}
 
-constexpr std::array keyNames{
+#define TH_KEY(name) key(#name, VC_##name)
+
+constexpr std::array triggerNames{
     TH_KEY(A), TH_KEY(B), TH_KEY(C), TH_KEY(D), TH_KEY(E), TH_KEY(F), TH_KEY(G),
     TH_KEY(H), TH_KEY(I), TH_KEY(J), TH_KEY(K), TH_KEY(L), TH_KEY(M), TH_KEY(N),
     TH_KEY(O), TH_KEY(P), TH_KEY(Q), TH_KEY(R), TH_KEY(S), TH_KEY(T), TH_KEY(U),
     TH_KEY(V), TH_KEY(W), TH_KEY(X), TH_KEY(Y), TH_KEY(Z),
 
-    KeyName{"0", VC_0}, KeyName{"1", VC_1}, KeyName{"2", VC_2}, KeyName{"3", VC_3},
-    KeyName{"4", VC_4}, KeyName{"5", VC_5}, KeyName{"6", VC_6}, KeyName{"7", VC_7},
-    KeyName{"8", VC_8}, KeyName{"9", VC_9},
+    key("0", VC_0), key("1", VC_1), key("2", VC_2), key("3", VC_3), key("4", VC_4),
+    key("5", VC_5), key("6", VC_6), key("7", VC_7), key("8", VC_8), key("9", VC_9),
 
     TH_KEY(F1),  TH_KEY(F2),  TH_KEY(F3),  TH_KEY(F4),  TH_KEY(F5),  TH_KEY(F6),
     TH_KEY(F7),  TH_KEY(F8),  TH_KEY(F9),  TH_KEY(F10), TH_KEY(F11), TH_KEY(F12),
     TH_KEY(F13), TH_KEY(F14), TH_KEY(F15), TH_KEY(F16), TH_KEY(F17), TH_KEY(F18),
     TH_KEY(F19), TH_KEY(F20), TH_KEY(F21), TH_KEY(F22), TH_KEY(F23), TH_KEY(F24),
 
-    KeyName{"SPACE", VC_SPACE},
-    KeyName{"ENTER", VC_ENTER},
-    KeyName{"TAB", VC_TAB},
-    KeyName{"ESCAPE", VC_ESCAPE},
-    KeyName{"ESC", VC_ESCAPE},
-    KeyName{"BACKSPACE", VC_BACKSPACE},
+    key("SPACE", VC_SPACE),
+    key("ENTER", VC_ENTER),
+    key("TAB", VC_TAB),
+    key("ESCAPE", VC_ESCAPE),
+    key("ESC", VC_ESCAPE),
+    key("BACKSPACE", VC_BACKSPACE),
+
+    mouse("MOUSE1", MOUSE_BUTTON1),  // left
+    mouse("MOUSE2", MOUSE_BUTTON2),  // right
+    mouse("MOUSE3", MOUSE_BUTTON3),  // middle (wheel click)
+    mouse("MOUSE4", MOUSE_BUTTON4),  // side button, usually "back"
+    mouse("MOUSE5", MOUSE_BUTTON5),  // side button, usually "forward"
 };
 
 #undef TH_KEY
@@ -152,9 +164,18 @@ int modifierKeyCount(const Hotkey& hotkey) {
            physicalKeyCount(hotkey.alt) + physicalKeyCount(hotkey.meta);
 }
 
-const KeyName* findKey(const std::string& token) {
-    const auto it = std::ranges::find(keyNames, token, &KeyName::name);
-    return it == keyNames.end() ? nullptr : &*it;
+const TriggerName* findTrigger(const std::string& token) {
+    const auto it = std::ranges::find(triggerNames, token, &TriggerName::name);
+    return it == triggerNames.end() ? nullptr : &*it;
+}
+
+// Whether the trigger may be used without modifiers. Letters, digits and the
+// like would fire on normal typing, the left and right buttons on every click.
+bool mayStandAlone(const TriggerName& named) {
+    if (named.trigger.device == InputDevice::Mouse) {
+        return named.trigger.code >= MOUSE_BUTTON3;
+    }
+    return named.name.size() > 1 && named.name.front() == 'F';  // F1-F24
 }
 
 void appendModifier(std::vector<std::string>& parts, ModifierSide side, std::string_view name) {
@@ -170,17 +191,17 @@ void appendModifier(std::vector<std::string>& parts, ModifierSide side, std::str
     }
 }
 
-// Canonical text, e.g. "Ctrl+Shift+S", "LShift+RShift", "RAlt+Space".
-std::string describe(const Hotkey& hotkey, const KeyName* key) {
+// Canonical text, e.g. "Ctrl+Shift+S", "LShift+RShift", "RAlt+Mouse4".
+std::string describe(const Hotkey& hotkey, const TriggerName* trigger) {
     std::vector<std::string> parts;
     appendModifier(parts, hotkey.ctrl, "Ctrl");
     appendModifier(parts, hotkey.shift, "Shift");
     appendModifier(parts, hotkey.alt, "Alt");
     appendModifier(parts, hotkey.meta, "Win");
 
-    if (key != nullptr) {
-        // "SPACE" -> "Space", "F5" stays "F5".
-        std::string name(key->name);
+    if (trigger != nullptr) {
+        // "SPACE" -> "Space", "MOUSE4" -> "Mouse4", "F5" stays "F5".
+        std::string name(trigger->name);
         std::transform(name.begin() + 1, name.end(), name.begin() + 1,
                        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
         parts.push_back(std::move(name));
@@ -202,7 +223,7 @@ Hotkey parseHotkey(std::string_view text) {
     };
 
     Hotkey hotkey;
-    const KeyName* key = nullptr;
+    const TriggerName* trigger = nullptr;
 
     for (const std::string& part : splitByPlus(text)) {
         if (part.empty()) {
@@ -216,32 +237,31 @@ Hotkey parseHotkey(std::string_view text) {
             }
             continue;
         }
-        if (key != nullptr) {
-            throw fail("only one non-modifier key is allowed");
+        if (trigger != nullptr) {
+            throw fail("only one key or mouse button besides modifiers is allowed");
         }
-        key = findKey(token);
-        if (key == nullptr) {
+        trigger = findTrigger(token);
+        if (trigger == nullptr) {
             throw fail(std::format("unknown key '{}'", part));
         }
     }
 
     const int modifiers = modifierKeyCount(hotkey);
-    if (key == nullptr) {
+    if (trigger == nullptr) {
         // A single modifier alone would fire on normal typing (e.g. every capital letter).
         if (modifiers < 2) {
             throw fail("use a main key (e.g. Ctrl+Shift+S) or at least two modifiers "
                        "(e.g. LShift+RShift)");
         }
     } else {
-        // A bare letter or digit would fire on normal typing; only F-keys may stand alone.
-        const bool isFunctionKey = key->name.size() > 1 && key->name.front() == 'F';
-        if (modifiers == 0 && !isFunctionKey) {
-            throw fail("add a modifier (Ctrl, Shift, Alt, Win); only F1-F24 may be used alone");
+        if (modifiers == 0 && !mayStandAlone(*trigger)) {
+            throw fail("add a modifier (Ctrl, Shift, Alt, Win); only F1-F24 and "
+                       "Mouse3-Mouse5 may be used alone");
         }
-        hotkey.keyCode = key->code;
+        hotkey.trigger = trigger->trigger;
     }
 
-    hotkey.text = describe(hotkey, key);
+    hotkey.text = describe(hotkey, trigger);
     return hotkey;
 }
 
