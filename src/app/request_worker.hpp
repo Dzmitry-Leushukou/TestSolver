@@ -9,7 +9,7 @@
 #include <mutex>
 #include <thread>
 
-namespace th {
+namespace ts {
 
 // Runs a job on a background thread with "latest request wins" semantics.
 //
@@ -42,4 +42,4 @@ private:
     std::thread thread_;  // declared last: starts after all other members exist
 };
 
-}  // namespace th
+}  // namespace ts

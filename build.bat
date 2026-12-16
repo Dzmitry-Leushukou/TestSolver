@@ -1,6 +1,6 @@
 @echo off
-rem Builds test-helper on Windows. Just double-click this file.
-rem Result: bin\test_helper.exe and bin\.env
+rem Builds TestSolver on Windows. Just double-click this file.
+rem Result: bin\TestSolver.exe and bin\.env
 
 setlocal
 cd /d "%~dp0"
@@ -39,7 +39,7 @@ if errorlevel 1 goto :fail
 
 echo.
 echo ============================================================
-echo  Done!  Program:  bin\test_helper.exe
+echo  Done!  Program:  bin\TestSolver.exe
 echo  Now open bin\.env, fill in your settings, then run the program.
 echo ============================================================
 echo.

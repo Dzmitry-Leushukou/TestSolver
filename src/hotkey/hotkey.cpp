@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-namespace th {
+namespace ts {
 namespace {
 
 struct TriggerName {
@@ -27,21 +27,21 @@ constexpr TriggerName mouse(std::string_view name, std::uint16_t button) {
     return {name, {InputDevice::Mouse, button}};
 }
 
-#define TH_KEY(name) key(#name, VC_##name)
+#define TS_KEY(name) key(#name, VC_##name)
 
 constexpr std::array triggerNames{
-    TH_KEY(A), TH_KEY(B), TH_KEY(C), TH_KEY(D), TH_KEY(E), TH_KEY(F), TH_KEY(G),
-    TH_KEY(H), TH_KEY(I), TH_KEY(J), TH_KEY(K), TH_KEY(L), TH_KEY(M), TH_KEY(N),
-    TH_KEY(O), TH_KEY(P), TH_KEY(Q), TH_KEY(R), TH_KEY(S), TH_KEY(T), TH_KEY(U),
-    TH_KEY(V), TH_KEY(W), TH_KEY(X), TH_KEY(Y), TH_KEY(Z),
+    TS_KEY(A), TS_KEY(B), TS_KEY(C), TS_KEY(D), TS_KEY(E), TS_KEY(F), TS_KEY(G),
+    TS_KEY(H), TS_KEY(I), TS_KEY(J), TS_KEY(K), TS_KEY(L), TS_KEY(M), TS_KEY(N),
+    TS_KEY(O), TS_KEY(P), TS_KEY(Q), TS_KEY(R), TS_KEY(S), TS_KEY(T), TS_KEY(U),
+    TS_KEY(V), TS_KEY(W), TS_KEY(X), TS_KEY(Y), TS_KEY(Z),
 
     key("0", VC_0), key("1", VC_1), key("2", VC_2), key("3", VC_3), key("4", VC_4),
     key("5", VC_5), key("6", VC_6), key("7", VC_7), key("8", VC_8), key("9", VC_9),
 
-    TH_KEY(F1),  TH_KEY(F2),  TH_KEY(F3),  TH_KEY(F4),  TH_KEY(F5),  TH_KEY(F6),
-    TH_KEY(F7),  TH_KEY(F8),  TH_KEY(F9),  TH_KEY(F10), TH_KEY(F11), TH_KEY(F12),
-    TH_KEY(F13), TH_KEY(F14), TH_KEY(F15), TH_KEY(F16), TH_KEY(F17), TH_KEY(F18),
-    TH_KEY(F19), TH_KEY(F20), TH_KEY(F21), TH_KEY(F22), TH_KEY(F23), TH_KEY(F24),
+    TS_KEY(F1),  TS_KEY(F2),  TS_KEY(F3),  TS_KEY(F4),  TS_KEY(F5),  TS_KEY(F6),
+    TS_KEY(F7),  TS_KEY(F8),  TS_KEY(F9),  TS_KEY(F10), TS_KEY(F11), TS_KEY(F12),
+    TS_KEY(F13), TS_KEY(F14), TS_KEY(F15), TS_KEY(F16), TS_KEY(F17), TS_KEY(F18),
+    TS_KEY(F19), TS_KEY(F20), TS_KEY(F21), TS_KEY(F22), TS_KEY(F23), TS_KEY(F24),
 
     key("SPACE", VC_SPACE),
     key("ENTER", VC_ENTER),
@@ -57,7 +57,7 @@ constexpr std::array triggerNames{
     mouse("MOUSE5", MOUSE_BUTTON5),  // side button, usually "forward"
 };
 
-#undef TH_KEY
+#undef TS_KEY
 
 std::string toUpper(std::string_view text) {
     std::string result(text);
@@ -265,4 +265,4 @@ Hotkey parseHotkey(std::string_view text) {
     return hotkey;
 }
 
-}  // namespace th
+}  // namespace ts

@@ -11,7 +11,7 @@
 #include <string>
 #include <utility>
 
-namespace th {
+namespace ts {
 namespace {
 
 // libuiohook takes plain C callbacks without a user-data pointer,
@@ -166,4 +166,4 @@ void HotkeyListener::run() {
     }
 }
 
-}  // namespace th
+}  // namespace ts

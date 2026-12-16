@@ -12,7 +12,7 @@
 // Requires macOS 14+ (SCScreenshotManager) and the Screen Recording permission:
 // System Settings > Privacy & Security > Screen Recording.
 
-namespace th::capture {
+namespace ts::capture {
 namespace {
 
 [[noreturn]] void fail(const std::string& what, NSError* error) {
@@ -117,4 +117,4 @@ Image capturePrimaryScreen() {
     }
 }
 
-}  // namespace th::capture
+}  // namespace ts::capture

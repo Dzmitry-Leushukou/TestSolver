@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
-# Builds test-helper on macOS and Linux:  ./build.sh
-# Result: bin/test_helper and bin/.env
+# Builds TestSolver on macOS and Linux:  ./build.sh
+# Result: bin/TestSolver and bin/.env
 
 set -e
 cd "$(dirname "$0")"
@@ -26,6 +26,6 @@ fi
 
 echo
 echo "============================================================"
-echo " Done!  Program:  bin/test_helper"
+echo " Done!  Program:  bin/TestSolver"
 echo " Now open bin/.env, fill in your settings, then run the program."
 echo "============================================================"

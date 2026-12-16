@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <string_view>
 
-namespace th {
+namespace ts {
 namespace {
 
 std::string_view trim(std::string_view text) {
@@ -94,4 +94,4 @@ std::map<std::string, std::string> parseDotEnvFile(const std::filesystem::path& 
     return values;
 }
 
-}  // namespace th
+}  // namespace ts

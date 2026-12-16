@@ -5,7 +5,7 @@
 #include <utility>
 
 // Thread-safe console output. Status lines are prefixed with time and level.
-namespace th::console {
+namespace ts::console {
 
 void writeLine(std::string_view level, std::string_view message);
 
@@ -27,4 +27,4 @@ void error(std::format_string<Args...> format, Args&&... args) {
     writeLine("ERROR", std::format(format, std::forward<Args>(args)...));
 }
 
-}  // namespace th::console
+}  // namespace ts::console

@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <vector>
 
-namespace th::capture {
+namespace ts::capture {
 namespace {
 
 struct DisplayCloser {
@@ -127,4 +127,4 @@ Image capturePrimaryScreen() {
     return image;
 }
 
-}  // namespace th::capture
+}  // namespace ts::capture

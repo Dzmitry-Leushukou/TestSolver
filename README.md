@@ -1,4 +1,4 @@
-# test-helper
+# TestSolver
 
 Press a key combination: the program takes a screenshot, sends it to an AI model
 together with your question, and prints the answer in the console.
@@ -94,7 +94,7 @@ Examples: `Ctrl+Shift+S`, `LShift+RShift`, `Alt+Q`, `F8`, `Mouse4`, `Ctrl+Mouse5
 
 ## 3. Run
 
-Start `bin/test_helper` (on Windows `bin\test_helper.exe`). Press your key
+Start `bin/TestSolver` (on Windows `bin\TestSolver.exe`). Press your key
 combination, and a few seconds later the answer shows up in the program window.
 
 - Pressed it again while waiting? The old request is cancelled and a new screenshot is sent.

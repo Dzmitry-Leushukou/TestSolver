@@ -6,7 +6,7 @@
 #define STBI_WRITE_NO_STDIO
 #include <stb_image_write.h>
 
-namespace th {
+namespace ts {
 namespace {
 
 void appendBytes(void* context, void* data, int size) {
@@ -29,4 +29,4 @@ std::vector<std::uint8_t> encodePng(const Image& image) {
     return png;
 }
 
-}  // namespace th
+}  // namespace ts

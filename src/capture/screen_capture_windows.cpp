@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-namespace th::capture {
+namespace ts::capture {
 namespace {
 
 // RAII owners for the GDI handles used below.
@@ -79,4 +79,4 @@ Image capturePrimaryScreen() {
     return image;
 }
 
-}  // namespace th::capture
+}  // namespace ts::capture

@@ -1,6 +1,6 @@
 #include "common/local_time.hpp"
 
-namespace th {
+namespace ts {
 
 std::tm localTimeNow() {
     const std::time_t now = std::time(nullptr);
@@ -13,4 +13,4 @@ std::tm localTimeNow() {
     return local;
 }
 
-}  // namespace th
+}  // namespace ts

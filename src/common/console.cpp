@@ -6,7 +6,7 @@
 #include <mutex>
 #include <string>
 
-namespace th::console {
+namespace ts::console {
 namespace {
 
 std::mutex outputMutex;
@@ -33,4 +33,4 @@ void printAnswer(std::string_view answer) {
     std::cout << '\n' << separator << answer << '\n' << separator << '\n' << std::flush;
 }
 
-}  // namespace th::console
+}  // namespace ts::console

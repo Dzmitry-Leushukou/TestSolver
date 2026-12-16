@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace th {
+namespace ts {
 
 // An 8-bit RGBA bitmap, rows top to bottom, no padding between rows.
 struct Image {
@@ -12,4 +12,4 @@ struct Image {
     std::vector<std::uint8_t> rgba;  // width * height * 4 bytes
 };
 
-}  // namespace th
+}  // namespace ts

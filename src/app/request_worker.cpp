@@ -2,7 +2,7 @@
 
 #include <utility>
 
-namespace th {
+namespace ts {
 
 RequestWorker::RequestWorker(Job job)
     : job_(std::move(job)), thread_([this] { loop(); }) {}
@@ -41,4 +41,4 @@ void RequestWorker::loop() {
     }
 }
 
-}  // namespace th
+}  // namespace ts

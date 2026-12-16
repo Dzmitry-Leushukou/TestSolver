@@ -6,7 +6,7 @@
 #include <map>
 #include <stdexcept>
 
-namespace th {
+namespace ts {
 namespace {
 
 using Values = std::map<std::string, std::string>;
@@ -79,4 +79,4 @@ Config Config::load(const std::filesystem::path& envFile) {
     return config;
 }
 
-}  // namespace th
+}  // namespace ts

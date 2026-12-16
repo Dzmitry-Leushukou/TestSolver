@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace th {
+namespace ts {
 
 struct ChatSettings {
     std::string baseUrl;  // e.g. https://api.openai.com/v1
@@ -31,4 +31,4 @@ private:
     HttpClient http_;
 };
 
-}  // namespace th
+}  // namespace ts

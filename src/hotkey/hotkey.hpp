@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 
-namespace th {
+namespace ts {
 
 // Which key(s) of a left/right modifier pair must be held.
 enum class ModifierSide : std::uint8_t {
@@ -47,4 +47,4 @@ struct Hotkey {
 // Throws std::invalid_argument with a readable message on bad input.
 Hotkey parseHotkey(std::string_view text);
 
-}  // namespace th
+}  // namespace ts

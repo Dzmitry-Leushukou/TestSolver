@@ -13,7 +13,7 @@
 #include <system_error>
 #include <utility>
 
-namespace th {
+namespace ts {
 namespace {
 
 std::string makeScreenshotFileName() {
@@ -77,4 +77,4 @@ void Assistant::saveScreenshot(const std::vector<std::uint8_t>& png) const {
     console::info("Saved {}", path.string());
 }
 
-}  // namespace th
+}  // namespace ts

@@ -2,9 +2,9 @@
 
 #include <ctime>
 
-namespace th {
+namespace ts {
 
 // Thread-safe conversion of the current time to local calendar time.
 std::tm localTimeNow();
 
-}  // namespace th
+}  // namespace ts

@@ -5,7 +5,7 @@
 #include <memory>
 #include <stdexcept>
 
-namespace th {
+namespace ts {
 namespace {
 
 // curl_global_init must run once per process before any other curl call.
@@ -74,7 +74,7 @@ HttpResponse HttpClient::postJson(const std::string& url, const std::string& bod
     curl_easy_setopt(handle, CURLOPT_HTTPHEADER, headers.get());
     curl_easy_setopt(handle, CURLOPT_POSTFIELDS, body.data());
     curl_easy_setopt(handle, CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(body.size()));
-    curl_easy_setopt(handle, CURLOPT_USERAGENT, "test-helper/0.1");
+    curl_easy_setopt(handle, CURLOPT_USERAGENT, "TestSolver/0.1");
     curl_easy_setopt(handle, CURLOPT_NOSIGNAL, 1L);  // required when used from threads
     curl_easy_setopt(handle, CURLOPT_ERRORBUFFER, errorText);
 
@@ -99,4 +99,4 @@ HttpResponse HttpClient::postJson(const std::string& url, const std::string& bod
     return response;
 }
 
-}  // namespace th
+}  // namespace ts

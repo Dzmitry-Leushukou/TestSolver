@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace th {
+namespace ts {
 
 struct Config;
 
@@ -32,4 +32,4 @@ private:
     std::optional<std::filesystem::path> screenshotDir_;  // empty: do not save
 };
 
-}  // namespace th
+}  // namespace ts

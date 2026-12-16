@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-namespace th {
+namespace ts {
 
 struct HttpResponse {
     long status = 0;
@@ -28,4 +28,4 @@ public:
                           const CancellationToken& cancel) const;
 };
 
-}  // namespace th
+}  // namespace ts

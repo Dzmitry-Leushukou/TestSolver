@@ -4,7 +4,7 @@
 #include <map>
 #include <string>
 
-namespace th {
+namespace ts {
 
 // Parses a `.env` file into key/value pairs.
 //
@@ -18,4 +18,4 @@ namespace th {
 // Throws std::runtime_error if the file cannot be read or a line is malformed.
 std::map<std::string, std::string> parseDotEnvFile(const std::filesystem::path& path);
 
-}  // namespace th
+}  // namespace ts

@@ -2,7 +2,7 @@
 
 #include <string_view>
 
-namespace th {
+namespace ts {
 
 std::string encodeBase64(std::span<const std::uint8_t> data) {
     constexpr std::string_view alphabet =
@@ -36,4 +36,4 @@ std::string encodeBase64(std::span<const std::uint8_t> data) {
     return result;
 }
 
-}  // namespace th
+}  // namespace ts

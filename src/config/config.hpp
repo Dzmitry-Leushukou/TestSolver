@@ -6,7 +6,7 @@
 #include <filesystem>
 #include <string>
 
-namespace th {
+namespace ts {
 
 // Application settings, read from a `.env` file. See `.env.example`.
 struct Config {
@@ -20,4 +20,4 @@ struct Config {
     static Config load(const std::filesystem::path& envFile);
 };
 
-}  // namespace th
+}  // namespace ts

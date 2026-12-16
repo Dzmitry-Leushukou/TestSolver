@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace th::platform {
+namespace ts::platform {
 
 void initializeProcess() {
     // macOS terminals are UTF-8 and ScreenCaptureKit is given pixel sizes explicitly.
@@ -24,4 +24,4 @@ std::filesystem::path executableDirectory() {
     return std::filesystem::canonical(buffer).parent_path();
 }
 
-}  // namespace th::platform
+}  // namespace ts::platform

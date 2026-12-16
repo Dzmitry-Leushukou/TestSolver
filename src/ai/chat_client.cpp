@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-namespace th {
+namespace ts {
 namespace {
 
 using nlohmann::json;
@@ -90,4 +90,4 @@ std::string ChatClient::askAboutImage(std::string_view prompt, std::string_view 
     return extractAnswer(response.body);
 }
 
-}  // namespace th
+}  // namespace ts

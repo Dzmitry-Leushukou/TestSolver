@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <stdexcept>
 
-namespace th {
+namespace ts {
 
 // Thrown when an operation stops because a newer request superseded it.
 class OperationCancelled : public std::runtime_error {
@@ -36,4 +36,4 @@ private:
     std::uint64_t ownTicket_;
 };
 
-}  // namespace th
+}  // namespace ts

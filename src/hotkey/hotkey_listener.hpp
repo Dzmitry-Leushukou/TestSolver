@@ -4,7 +4,7 @@
 
 #include <functional>
 
-namespace th {
+namespace ts {
 
 // Listens for one global hotkey system-wide using libuiohook.
 //
@@ -29,4 +29,4 @@ private:
     Callback onPressed_;
 };
 
-}  // namespace th
+}  // namespace ts

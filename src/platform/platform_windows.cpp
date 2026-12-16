@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace th::platform {
+namespace ts::platform {
 
 void initializeProcess() {
     SetConsoleOutputCP(CP_UTF8);
@@ -30,4 +30,4 @@ std::filesystem::path executableDirectory() {
     }
 }
 
-}  // namespace th::platform
+}  // namespace ts::platform
