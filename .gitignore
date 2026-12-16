@@ -1,0 +1,17 @@
+# Build output
+build/
+bin/
+out/
+cmake-build-*/
+
+# Local settings (contain API keys)
+.env
+
+# Saved screenshots
+screenshots/
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.user
