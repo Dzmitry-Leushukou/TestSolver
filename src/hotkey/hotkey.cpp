@@ -294,15 +294,8 @@ Hotkey parseHotkey(std::string_view text) {
         }
     }
 
-    const int modifiers = modifierKeyCount(hotkey);
-    if (trigger == nullptr) {
-        // A single modifier alone would fire on normal typing (e.g. every capital letter).
-        if (modifiers < 2) {
-            throw fail("use a main key (e.g. Ctrl+Shift+S) or at least two modifiers "
-                       "(e.g. LShift+RShift)");
-        }
-    } else {
-        if (modifiers == 0 && !mayStandAlone(*trigger)) {
+    if (trigger != nullptr) {
+        if (modifierKeyCount(hotkey) == 0 && !mayStandAlone(*trigger)) {
             throw fail("add a modifier (Ctrl, Shift, Alt, Win); Mouse1 and Mouse2 "
                        "cannot be used alone");
         }

@@ -130,8 +130,9 @@ button to a key such as `F13`-`F24` in the mouse's own software, then use that k
 - Any key may be used alone, e.g. `Q`. A bare letter fires whenever you type it,
   and the key still reaches the active window. Only `Mouse1` and `Mouse2` need a
   modifier, as they would fire on every click.
-- A hotkey of modifiers only needs at least two of them, e.g. `LShift+RShift`
-  or `Ctrl+Alt`.
+- A hotkey may consist of modifiers only: `LAlt`, `RCtrl`, `LShift+RShift`,
+  `Ctrl+Alt`. It fires when the modifiers are pressed, and not if any other
+  modifier is held.
 - One key or mouse button at most: `Ctrl+S+D` is not allowed.
 
 Examples: `Ctrl+Shift+S`, `LShift+RShift`, `Alt+Q`, `Q`, `F8`, `Mouse4`, `Ctrl+Mouse5`, `RAlt+Space`.

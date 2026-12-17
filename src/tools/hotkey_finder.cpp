@@ -113,7 +113,7 @@ void onModifier(std::uint16_t code, bool pressed) {
     }
     // All modifiers are up: a combo of modifiers only (e.g. LShift+RShift) is
     // complete if no other key was pressed with it.
-    if (!state.keyUsedInCombo && state.modifiersInCombo.size() >= 2) {
+    if (!state.keyUsedInCombo && !state.modifiersInCombo.empty()) {
         report(state.modifiersInCombo, "");
     }
     state.modifiersInCombo.clear();
