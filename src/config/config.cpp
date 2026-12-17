@@ -2,9 +2,11 @@
 
 #include "config/dotenv.hpp"
 
+#include <charconv>
 #include <format>
 #include <map>
 #include <stdexcept>
+#include <system_error>
 
 namespace ts {
 namespace {
@@ -43,6 +45,35 @@ public:
         throw error(key, std::format("must be 0 or 1, got '{}'", value));
     }
 
+    int integer(const std::string& key, int fallback, int min, int max) const {
+        const std::string value = optional(key);
+        if (value.empty()) {
+            return fallback;
+        }
+        int number = 0;
+        const auto [end, failure] =
+            std::from_chars(value.data(), value.data() + value.size(), number);
+        if (failure != std::errc{} || end != value.data() + value.size() || number < min ||
+            number > max) {
+            throw error(key, std::format("must be a whole number {}-{}, got '{}'", min, max, value));
+        }
+        return number;
+    }
+
+    // Reads a value with `parse`, which throws std::invalid_argument on bad input.
+    template <typename T, typename Parser>
+    T parsed(const std::string& key, T fallback, Parser parse) const {
+        const std::string value = optional(key);
+        if (value.empty()) {
+            return fallback;
+        }
+        try {
+            return parse(value);
+        } catch (const std::invalid_argument& e) {
+            throw error(key, e.what());
+        }
+    }
+
     std::runtime_error error(const std::string& key, const std::string& problem) const {
         return std::runtime_error(std::format("{}: {} {}", source_.string(), key, problem));
     }
@@ -51,6 +82,18 @@ private:
     const Values& values_;
     const std::filesystem::path& source_;
 };
+
+OverlaySettings loadOverlaySettings(const SettingsReader& settings) {
+    const OverlaySettings defaults;
+    return OverlaySettings{
+        .position = settings.parsed("OVERLAY_POSITION", defaults.position, parseOverlayPosition),
+        .textColor = settings.parsed("OVERLAY_COLOR", defaults.textColor, parseColor),
+        .outlineColor = settings.parsed("OVERLAY_OUTLINE_COLOR", defaults.outlineColor, parseColor),
+        .opacityPercent = settings.integer("OVERLAY_OPACITY", defaults.opacityPercent, 1, 100),
+        .fontSize = settings.integer("OVERLAY_FONT_SIZE", defaults.fontSize, 8, 400),
+        .seconds = settings.integer("OVERLAY_SECONDS", defaults.seconds, 0, 3600),
+    };
+}
 
 }  // namespace
 
@@ -68,7 +111,12 @@ Config Config::load(const std::filesystem::path& envFile) {
         .prompt = settings.required("AI_PROMPT"),
         .hotkey = {},
         .saveScreenshots = settings.flag("SAVE_SCREENSHOTS", false),
+        .overlay = std::nullopt,
     };
+
+    if (settings.flag("OVERLAY", true)) {
+        config.overlay = loadOverlaySettings(settings);
+    }
 
     try {
         config.hotkey = parseHotkey(settings.required("AI_HOTKEY"));

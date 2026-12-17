@@ -2,8 +2,10 @@
 
 #include "ai/chat_client.hpp"
 #include "hotkey/hotkey.hpp"
+#include "overlay/overlay.hpp"
 
 #include <filesystem>
+#include <optional>
 #include <string>
 
 namespace ts {
@@ -14,6 +16,9 @@ struct Config {
     std::string prompt;    // AI_PROMPT
     Hotkey hotkey;         // AI_HOTKEY
     bool saveScreenshots;  // SAVE_SCREENSHOTS
+
+    // OVERLAY_* settings; empty when OVERLAY=0 (answers go to the console only).
+    std::optional<OverlaySettings> overlay;
 
     // Loads and validates the file. Throws std::runtime_error naming the
     // missing or invalid setting.

@@ -12,12 +12,15 @@
 namespace ts {
 
 struct Config;
+class Overlay;
 
-// One full round: screenshot -> PNG -> model -> answer printed to the console.
+// One full round: screenshot -> PNG -> model -> answer printed to the console
+// and, if an overlay is given, shown on top of the screen.
 class Assistant {
 public:
     // `screenshotDir` is used only when the config enables saving screenshots.
-    Assistant(const Config& config, std::filesystem::path screenshotDir);
+    // `overlay` may be null; it must outlive the Assistant.
+    Assistant(const Config& config, std::filesystem::path screenshotDir, Overlay* overlay);
 
     // Runs one round. Never throws: failures and cancellation are reported
     // to the console, so the caller can keep serving hotkey presses.
@@ -30,6 +33,7 @@ private:
     ChatClient chat_;
     std::string prompt_;
     std::optional<std::filesystem::path> screenshotDir_;  // empty: do not save
+    Overlay* overlay_;                                    // may be null
 };
 
 }  // namespace ts

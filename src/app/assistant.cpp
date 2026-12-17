@@ -6,6 +6,7 @@
 #include "config/config.hpp"
 #include "encoding/base64.hpp"
 #include "encoding/png.hpp"
+#include "overlay/overlay.hpp"
 
 #include <chrono>
 #include <format>
@@ -28,8 +29,9 @@ std::string makeScreenshotFileName() {
 
 }  // namespace
 
-Assistant::Assistant(const Config& config, std::filesystem::path screenshotDir)
-    : chat_(config.chat), prompt_(config.prompt) {
+Assistant::Assistant(const Config& config, std::filesystem::path screenshotDir,
+                     Overlay* overlay)
+    : chat_(config.chat), prompt_(config.prompt), overlay_(overlay) {
     if (config.saveScreenshots) {
         screenshotDir_ = std::move(screenshotDir);
     }
@@ -42,10 +44,18 @@ void Assistant::handleRequest(const CancellationToken& cancel) const {
         console::warn("Request cancelled: a newer one replaced it.");
     } catch (const std::exception& e) {
         console::error("{}", e.what());
+        if (overlay_ != nullptr) {
+            overlay_->show(std::string("Error: ") + e.what());
+        }
     }
 }
 
 void Assistant::runRound(const CancellationToken& cancel) const {
+    // The previous answer must not end up in the new screenshot.
+    if (overlay_ != nullptr) {
+        overlay_->hide();
+    }
+
     console::info("Capturing screen...");
     const Image screenshot = capture::capturePrimaryScreen();
     const std::vector<std::uint8_t> png = encodePng(screenshot);
@@ -60,6 +70,9 @@ void Assistant::runRound(const CancellationToken& cancel) const {
     const std::string answer = chat_.askAboutImage(prompt_, encodeBase64(png), cancel);
 
     console::printAnswer(answer);
+    if (overlay_ != nullptr) {
+        overlay_->show(answer);
+    }
 }
 
 // A failed save is only a warning: the request itself can still go ahead.

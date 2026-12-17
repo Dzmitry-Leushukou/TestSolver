@@ -41,19 +41,23 @@ set(COMMON_SOURCES
     src/hotkey/hotkey.cpp
     src/hotkey/hotkey_listener.cpp
     src/net/http_client.cpp
+    src/overlay/overlay_settings.cpp
 )
 
 if(WIN32)
     set(PLATFORM_SOURCES
         src/capture/screen_capture_windows.cpp
+        src/overlay/overlay_windows.cpp
         src/platform/platform_windows.cpp)
 elseif(APPLE)
     set(PLATFORM_SOURCES
         src/capture/screen_capture_macos.mm
+        src/overlay/overlay_unsupported.cpp
         src/platform/platform_macos.cpp)
 else()
     set(PLATFORM_SOURCES
         src/capture/screen_capture_x11.cpp
+        src/overlay/overlay_unsupported.cpp
         src/platform/platform_linux.cpp)
 endif()
 
@@ -79,7 +83,7 @@ if(WIN32)
     # Windows 10+ API surface (SetProcessDpiAwarenessContext etc.).
     target_compile_definitions(TestSolver PRIVATE
         _WIN32_WINNT=0x0A00 WINVER=0x0A00 NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
-    target_link_libraries(TestSolver PRIVATE user32 gdi32)
+    target_link_libraries(TestSolver PRIVATE user32 gdi32 gdiplus dwmapi)
     if(MINGW)
         # Ship a single self-contained exe: no libstdc++/libgcc DLLs next to it.
         target_link_options(TestSolver PRIVATE -static)

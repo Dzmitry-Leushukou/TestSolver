@@ -9,10 +9,12 @@
 #include "common/console.hpp"
 #include "config/config.hpp"
 #include "hotkey/hotkey_listener.hpp"
+#include "overlay/overlay.hpp"
 #include "platform/platform.hpp"
 
 #include <exception>
 #include <filesystem>
+#include <memory>
 
 namespace {
 
@@ -24,7 +26,17 @@ int run(int argc, char* argv[]) {
         argc > 1 ? std::filesystem::path(argv[1]) : appDir / ".env";
 
     const ts::Config config = ts::Config::load(envFile);
-    const ts::Assistant assistant(config, appDir / "screenshots");
+
+    std::unique_ptr<ts::Overlay> overlay;
+    if (config.overlay) {
+        overlay = ts::createOverlay(*config.overlay);
+        if (!overlay) {
+            ts::console::warn("On-screen answers are not supported on this OS yet: "
+                              "answers go to the console only.");
+        }
+    }
+
+    const ts::Assistant assistant(config, appDir / "screenshots", overlay.get());
 
     // Work happens off the hook thread so key presses are never delayed.
     ts::RequestWorker worker([&assistant](const ts::CancellationToken& cancel) {

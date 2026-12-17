@@ -1,7 +1,8 @@
 # TestSolver
 
 Press a key combination: the program takes a screenshot, sends it to an AI model
-together with your question, and prints the answer in the console.
+together with your question, and shows the answer as text on top of the screen
+(and in the console).
 
 Works on Windows, macOS 14+ and Linux (X11).
 
@@ -39,6 +40,23 @@ Open `bin/.env` in any text editor and fill it in:
 | `AI_PROMPT` | what to ask about the screenshot |
 | `AI_HOTKEY` | key combination, e.g. `Ctrl+Shift+S`, `LShift+RShift` or `Mouse4` (see [Hotkeys](#hotkeys)) |
 | `SAVE_SCREENSHOTS` | `1` to save screenshots into `bin/screenshots` |
+
+On-screen answer (Windows only for now; on macOS/Linux answers go to the console):
+
+| Setting | What to put there | Default |
+|---|---|---|
+| `OVERLAY` | `1` to show answers on screen, `0` for console only | `1` |
+| `OVERLAY_POSITION` | `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`, or pixels `x,y` | `top-right` |
+| `OVERLAY_COLOR` | text color, hex `#RRGGBB` | `#FFFFFF` |
+| `OVERLAY_OUTLINE_COLOR` | outline color around the letters, hex `#RRGGBB` | `#000000` |
+| `OVERLAY_OPACITY` | opacity in percent, `1`-`100` | `100` |
+| `OVERLAY_FONT_SIZE` | font size in pixels | `48` |
+| `OVERLAY_SECONDS` | seconds until the answer disappears, `0` = until the next answer | `10` |
+
+The answer is plain text with no window frame: clicks go through it and it never
+takes focus, so it also works over fullscreen Chrome. Long answers wrap at half
+the screen width. It is hidden before each new screenshot, so it never ends up
+in what the model sees. It does not show over games in exclusive fullscreen mode.
 
 ## Hotkeys
 
@@ -95,7 +113,10 @@ Examples: `Ctrl+Shift+S`, `LShift+RShift`, `Alt+Q`, `F8`, `Mouse4`, `Ctrl+Mouse5
 ## 3. Run
 
 Start `bin/TestSolver` (on Windows `bin\TestSolver.exe`). Press your key
-combination, and a few seconds later the answer shows up in the program window.
+combination, and a few seconds later the answer shows up on the screen and in the
+program window.
+
+To use another settings file, pass it as an argument: `TestSolver.exe path\to\my.env`.
 
 - Pressed it again while waiting? The old request is cancelled and a new screenshot is sent.
 - Quit with `Ctrl+C` or just close the window.
