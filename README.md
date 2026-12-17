@@ -53,15 +53,18 @@ On-screen answer (Windows only for now; on macOS/Linux answers go to the console
 | `OVERLAY_OUTLINE_COLOR` | outline color around the letters, hex `#RRGGBB` | `#000000` |
 | `OVERLAY_OPACITY` | opacity in percent, `1`-`100` | `100` |
 | `OVERLAY_FONT_SIZE` | font size in pixels | `48` |
+| `OVERLAY_BUSY_TEXT` | text shown while the screenshot is being processed; empty keeps the previous answer instead | empty |
 | `OVERLAY_TOGGLE_HOTKEY` | key that hides the answer and shows it again, same syntax as `AI_HOTKEY` (commas for several) | none |
 
 The answer is plain text with no window frame: clicks go through it and it never
 takes focus, so it also works over fullscreen Chrome. Long answers wrap at half
 the screen width.
 
-The answer stays on screen until the next one arrives, also while the next one is
-being prepared. Only for the moment of the screenshot it is taken off the screen,
-so it never ends up in what the model sees. `OVERLAY_TOGGLE_HOTKEY` hides it and
+The answer stays on screen until the next one arrives. While the next one is
+being prepared, the screen shows `OVERLAY_BUSY_TEXT`, or the previous answer if
+that setting is empty. For the moment of the screenshot all text is taken off the
+screen, so it never ends up in what the model sees. Errors show up the same way,
+as `Error: ...`. `OVERLAY_TOGGLE_HOTKEY` hides it and
 shows it again; a new answer always appears, even if the old one was hidden.
 
 It does not show over games in exclusive fullscreen mode.

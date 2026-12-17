@@ -27,8 +27,8 @@ std::string makeScreenshotFileName() {
                        t.tm_mon + 1, t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec, ms);
 }
 
-// Keeps the on-screen answer off the screen while it is alive, so it does not
-// end up in the screenshot. The answer comes back right after.
+// Keeps the on-screen text off the screen while it is alive, so it does not
+// end up in the screenshot. The text comes back right after.
 class OverlaySuspension {
 public:
     explicit OverlaySuspension(Overlay* overlay) : overlay_(overlay) {
@@ -49,16 +49,26 @@ private:
     Overlay* overlay_;
 };
 
-Image captureScreenWithout(Overlay* overlay) {
+// Takes the screenshot without the on-screen text. If `busyText` is set, it
+// replaces the previous answer while the screen is still clear, so the old
+// answer does not flash up in between.
+Image captureScreen(Overlay* overlay, const std::string& busyText) {
     const OverlaySuspension suspension(overlay);
-    return capture::capturePrimaryScreen();
+    Image screenshot = capture::capturePrimaryScreen();
+    if (overlay != nullptr && !busyText.empty()) {
+        overlay->show(busyText);
+    }
+    return screenshot;
 }
 
 }  // namespace
 
 Assistant::Assistant(const Config& config, std::filesystem::path screenshotDir,
                      Overlay* overlay)
-    : chat_(config.chat), prompt_(config.prompt), overlay_(overlay) {
+    : chat_(config.chat),
+      prompt_(config.prompt),
+      overlay_(overlay),
+      busyText_(config.overlay ? config.overlay->busyText : std::string()) {
     if (config.saveScreenshots) {
         screenshotDir_ = std::move(screenshotDir);
     }
@@ -78,10 +88,10 @@ void Assistant::handleRequest(const CancellationToken& cancel) const {
 }
 
 void Assistant::runRound(const CancellationToken& cancel) const {
-    // The previous answer stays on screen until the new one arrives,
-    // except for the moment the screenshot is taken.
+    // Until the answer arrives the screen shows the busy text, or the previous
+    // answer if there is none; neither ends up in the screenshot.
     console::info("Capturing screen...");
-    const Image screenshot = captureScreenWithout(overlay_);
+    const Image screenshot = captureScreen(overlay_, busyText_);
     const std::vector<std::uint8_t> png = encodePng(screenshot);
 
     if (screenshotDir_) {

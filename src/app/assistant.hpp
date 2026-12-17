@@ -34,6 +34,7 @@ private:
     std::string prompt_;
     std::optional<std::filesystem::path> screenshotDir_;  // empty: do not save
     Overlay* overlay_;                                    // may be null
+    std::string busyText_;  // shown while waiting; empty: keep the previous answer
 };
 
 }  // namespace ts

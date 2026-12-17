@@ -35,6 +35,9 @@ struct OverlaySettings {
     Rgb outlineColor{0, 0, 0};
     int opacityPercent = 100;  // 1..100
     int fontSize = 48;         // pixels
+
+    // Shown while a request is running. Empty: the previous answer stays instead.
+    std::string busyText;
 };
 
 // Parsers for the .env values. Throw std::invalid_argument on bad input.
