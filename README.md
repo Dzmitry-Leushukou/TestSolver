@@ -40,7 +40,7 @@ Open `bin/.env` in any text editor and fill it in:
 | `AI_PROMPT` | what to ask about the screenshot |
 | `AI_HOTKEY` | key combination, e.g. `Ctrl+Shift+S`, `LShift+RShift` or `Mouse4` (see [Hotkeys](#hotkeys)) |
 | `SAVE_SCREENSHOTS` | `1` to save screenshots into `bin/screenshots` |
-| `HIDE_CONSOLE` | `1` to close the console window after start (Windows); the program keeps running in the background |
+| `HIDE_CONSOLE` | `1` to close the console window after start (Windows); the program keeps running in the background, errors show only on screen |
 
 On-screen answer (Windows only for now; on macOS/Linux answers go to the console):
 
@@ -61,7 +61,9 @@ the screen width.
 The answer stays on screen until the next one arrives, also while the next one is
 being prepared. Only for the moment of the screenshot it is taken off the screen,
 so it never ends up in what the model sees. `OVERLAY_TOGGLE_HOTKEY` hides it and
-shows it again; a new answer always appears, even if the old one was hidden. It does not show over games in exclusive fullscreen mode.
+shows it again; a new answer always appears, even if the old one was hidden.
+
+It does not show over games in exclusive fullscreen mode.
 
 ## Hotkeys
 
@@ -137,7 +139,9 @@ To use another settings file, pass it as an argument: `TestSolver.exe path\to\my
 |---|---|
 | `cannot open config file` | `bin/.env` is missing: rebuild, or copy `.env.example` to `bin/.env` |
 | `AI_... is missing or empty` | fill in that setting in `.env` |
-| `invalid hotkey` | check `AI_HOTKEY`, example: `Ctrl+Shift+S` |
+| `invalid hotkey` | check `AI_HOTKEY` or `OVERLAY_TOGGLE_HOTKEY`, example: `Ctrl+Shift+S` |
+| `must differ from AI_HOTKEY` | pick another `OVERLAY_TOGGLE_HOTKEY` |
+| `OVERLAY_...` errors | fix that value, allowed ones are in [Configure](#2-configure) |
 | `API error 401` | wrong `AI_API_KEY` |
 | `API error 400/404` | wrong `AI_MODEL`, or the model does not understand images |
 | `Failed to connect` | wrong `AI_BASE_URL` or no internet |
