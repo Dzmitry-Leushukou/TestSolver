@@ -27,6 +27,33 @@ std::string makeScreenshotFileName() {
                        t.tm_mon + 1, t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec, ms);
 }
 
+// Keeps the on-screen answer off the screen while it is alive, so it does not
+// end up in the screenshot. The answer comes back right after.
+class OverlaySuspension {
+public:
+    explicit OverlaySuspension(Overlay* overlay) : overlay_(overlay) {
+        if (overlay_ != nullptr) {
+            overlay_->suspend();
+        }
+    }
+    ~OverlaySuspension() {
+        if (overlay_ != nullptr) {
+            overlay_->resume();
+        }
+    }
+
+    OverlaySuspension(const OverlaySuspension&) = delete;
+    OverlaySuspension& operator=(const OverlaySuspension&) = delete;
+
+private:
+    Overlay* overlay_;
+};
+
+Image captureScreenWithout(Overlay* overlay) {
+    const OverlaySuspension suspension(overlay);
+    return capture::capturePrimaryScreen();
+}
+
 }  // namespace
 
 Assistant::Assistant(const Config& config, std::filesystem::path screenshotDir,
@@ -51,13 +78,10 @@ void Assistant::handleRequest(const CancellationToken& cancel) const {
 }
 
 void Assistant::runRound(const CancellationToken& cancel) const {
-    // The previous answer must not end up in the new screenshot.
-    if (overlay_ != nullptr) {
-        overlay_->hide();
-    }
-
+    // The previous answer stays on screen until the new one arrives,
+    // except for the moment the screenshot is taken.
     console::info("Capturing screen...");
-    const Image screenshot = capture::capturePrimaryScreen();
+    const Image screenshot = captureScreenWithout(overlay_);
     const std::vector<std::uint8_t> png = encodePng(screenshot);
 
     if (screenshotDir_) {

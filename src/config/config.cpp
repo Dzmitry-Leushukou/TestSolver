@@ -91,7 +91,6 @@ OverlaySettings loadOverlaySettings(const SettingsReader& settings) {
         .outlineColor = settings.parsed("OVERLAY_OUTLINE_COLOR", defaults.outlineColor, parseColor),
         .opacityPercent = settings.integer("OVERLAY_OPACITY", defaults.opacityPercent, 1, 100),
         .fontSize = settings.integer("OVERLAY_FONT_SIZE", defaults.fontSize, 8, 400),
-        .seconds = settings.integer("OVERLAY_SECONDS", defaults.seconds, 0, 3600),
     };
 }
 
@@ -112,16 +111,25 @@ Config Config::load(const std::filesystem::path& envFile) {
         .hotkey = {},
         .saveScreenshots = settings.flag("SAVE_SCREENSHOTS", false),
         .overlay = std::nullopt,
+        .overlayToggleHotkey = std::nullopt,
     };
+
+    config.hotkey = settings.parsed("AI_HOTKEY", Hotkey{}, parseHotkey);
+    if (config.hotkey.text.empty()) {
+        throw settings.error("AI_HOTKEY", "is missing or empty");
+    }
 
     if (settings.flag("OVERLAY", true)) {
         config.overlay = loadOverlaySettings(settings);
-    }
 
-    try {
-        config.hotkey = parseHotkey(settings.required("AI_HOTKEY"));
-    } catch (const std::invalid_argument& e) {
-        throw settings.error("AI_HOTKEY", e.what());
+        const std::string toggle = settings.optional("OVERLAY_TOGGLE_HOTKEY");
+        if (!toggle.empty()) {
+            config.overlayToggleHotkey =
+                settings.parsed("OVERLAY_TOGGLE_HOTKEY", Hotkey{}, parseHotkey);
+            if (config.overlayToggleHotkey->text == config.hotkey.text) {
+                throw settings.error("OVERLAY_TOGGLE_HOTKEY", "must differ from AI_HOTKEY");
+            }
+        }
     }
 
     return config;

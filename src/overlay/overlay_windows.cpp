@@ -12,10 +12,11 @@
 namespace ts {
 namespace {
 
-// Messages posted to the overlay window from other threads.
+// Messages sent to the overlay window from other threads.
 constexpr UINT kShowMessage = WM_APP + 1;  // lParam: std::wstring* (window takes ownership)
-constexpr UINT kHideMessage = WM_APP + 2;
-constexpr UINT_PTR kHideTimer = 1;
+constexpr UINT kToggleMessage = WM_APP + 2;
+constexpr UINT kSuspendMessage = WM_APP + 3;
+constexpr UINT kResumeMessage = WM_APP + 4;
 
 constexpr int kScreenMargin = 32;  // distance from the screen edge, pixels
 
@@ -88,9 +89,17 @@ public:
         }
     }
 
-    void hide() override {
-        SendMessageW(window_, kHideMessage, 0, 0);  // waits until the window is hidden
-        DwmFlush();                                  // and until the screen is redrawn
+    void toggle() override {
+        PostMessageW(window_, kToggleMessage, 0, 0);
+    }
+
+    void suspend() override {
+        SendMessageW(window_, kSuspendMessage, 0, 0);  // waits until the window is hidden
+        DwmFlush();                                     // and until the screen is redrawn
+    }
+
+    void resume() override {
+        PostMessageW(window_, kResumeMessage, 0, 0);
     }
 
 private:
@@ -132,13 +141,24 @@ private:
         switch (message) {
             case kShowMessage: {
                 const std::unique_ptr<std::wstring> text(reinterpret_cast<std::wstring*>(lParam));
-                self->showOnScreen(window, *text);
+                self->hasText_ = self->render(window, *text);
+                self->hiddenByUser_ = false;
+                self->updateVisibility(window);
                 return 0;
             }
-            case kHideMessage:
-            case WM_TIMER:
-                KillTimer(window, kHideTimer);
-                ShowWindow(window, SW_HIDE);
+            case kToggleMessage:
+                if (self->hasText_) {
+                    self->hiddenByUser_ = !self->hiddenByUser_;
+                    self->updateVisibility(window);
+                }
+                return 0;
+            case kSuspendMessage:
+                self->suspended_ = true;
+                self->updateVisibility(window);
+                return 0;
+            case kResumeMessage:
+                self->suspended_ = false;
+                self->updateVisibility(window);
                 return 0;
             case WM_MOUSEACTIVATE:
                 return MA_NOACTIVATE;
@@ -153,18 +173,16 @@ private:
         }
     }
 
-    void showOnScreen(HWND window, const std::wstring& text) {
-        KillTimer(window, kHideTimer);
-        if (!render(window, text)) {
+    // The window is on screen only when there is text, the user has not hidden
+    // it and no screenshot is being taken. Runs on the overlay thread.
+    void updateVisibility(HWND window) const {
+        if (!hasText_ || hiddenByUser_ || suspended_) {
             ShowWindow(window, SW_HIDE);
             return;
         }
         // Re-assert "always on top": another topmost window may have come up since.
         SetWindowPos(window, HWND_TOPMOST, 0, 0, 0, 0,
                      SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
-        if (settings_.seconds > 0) {
-            SetTimer(window, kHideTimer, UINT(settings_.seconds) * 1000, nullptr);
-        }
     }
 
     // Draws the text (fill + outline) into a premultiplied ARGB bitmap and hands
@@ -246,6 +264,11 @@ private:
     OverlaySettings settings_;
     HWND window_ = nullptr;
     std::thread thread_;
+
+    // Touched only on the overlay thread.
+    bool hasText_ = false;
+    bool hiddenByUser_ = false;
+    bool suspended_ = false;
 };
 
 }  // namespace

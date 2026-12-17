@@ -15,6 +15,8 @@
 #include <exception>
 #include <filesystem>
 #include <memory>
+#include <utility>
+#include <vector>
 
 namespace {
 
@@ -42,10 +44,17 @@ int run(int argc, char* argv[]) {
     ts::RequestWorker worker([&assistant](const ts::CancellationToken& cancel) {
         assistant.handleRequest(cancel);
     });
-    ts::HotkeyListener listener(config.hotkey, [&worker] { worker.trigger(); });
+    std::vector<ts::HotkeyBinding> bindings{{config.hotkey, [&worker] { worker.trigger(); }}};
+    if (overlay && config.overlayToggleHotkey) {
+        bindings.push_back({*config.overlayToggleHotkey, [&overlay] { overlay->toggle(); }});
+    }
+    ts::HotkeyListener listener(std::move(bindings));
 
     ts::console::info("Model: {} at {}", config.chat.model, config.chat.baseUrl);
     ts::console::info("Ready. Press {} to ask, Ctrl+C to quit.", config.hotkey.text);
+    if (overlay && config.overlayToggleHotkey) {
+        ts::console::info("Press {} to hide or show the answer.", config.overlayToggleHotkey->text);
+    }
 
     listener.run();  // blocks until the process is terminated
     return 0;

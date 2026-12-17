@@ -3,19 +3,23 @@
 #include "hotkey/hotkey.hpp"
 
 #include <functional>
+#include <vector>
 
 namespace ts {
 
-// Listens for one global hotkey system-wide using libuiohook.
+struct HotkeyBinding {
+    Hotkey hotkey;
+    std::function<void()> onPressed;
+};
+
+// Listens for global hotkeys system-wide using libuiohook.
 //
 // libuiohook supports a single hook per process, so only one listener may run
-// at a time. The callback runs on the hook thread and must return quickly:
+// at a time. Callbacks run on the hook thread and must return quickly:
 // slow work there delays every key press on the whole system.
 class HotkeyListener {
 public:
-    using Callback = std::function<void()>;
-
-    HotkeyListener(Hotkey hotkey, Callback onPressed);
+    explicit HotkeyListener(std::vector<HotkeyBinding> bindings);
 
     HotkeyListener(const HotkeyListener&) = delete;
     HotkeyListener& operator=(const HotkeyListener&) = delete;
@@ -25,8 +29,7 @@ public:
     void run();
 
 private:
-    Hotkey hotkey_;
-    Callback onPressed_;
+    std::vector<HotkeyBinding> bindings_;
 };
 
 }  // namespace ts

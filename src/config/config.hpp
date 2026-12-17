@@ -20,6 +20,9 @@ struct Config {
     // OVERLAY_* settings; empty when OVERLAY=0 (answers go to the console only).
     std::optional<OverlaySettings> overlay;
 
+    // OVERLAY_TOGGLE_HOTKEY: hides and shows the answer on screen. Optional.
+    std::optional<Hotkey> overlayToggleHotkey;
+
     // Loads and validates the file. Throws std::runtime_error naming the
     // missing or invalid setting.
     static Config load(const std::filesystem::path& envFile);

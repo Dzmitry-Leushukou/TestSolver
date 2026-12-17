@@ -35,7 +35,6 @@ struct OverlaySettings {
     Rgb outlineColor{0, 0, 0};
     int opacityPercent = 100;  // 1..100
     int fontSize = 48;         // pixels
-    int seconds = 10;          // 0: stay until the next answer
 };
 
 // Parsers for the .env values. Throw std::invalid_argument on bad input.
@@ -43,17 +42,27 @@ OverlayPosition parseOverlayPosition(std::string_view text);  // "top-right", "1
 Rgb parseColor(std::string_view text);                         // "#FFCC00" or "FFCC00"
 
 // Borderless text drawn on top of all windows: only the glyphs are visible,
-// clicks go through, and it never takes focus. Both methods are thread-safe.
+// clicks go through, and it never takes focus. All methods are thread-safe.
+//
+// The text stays until it is replaced. toggle() hides and shows it again;
+// suspend()/resume() take it off the screen for a moment, e.g. for a screenshot.
 class Overlay {
 public:
     virtual ~Overlay() = default;
 
-    // Shows UTF-8 text, replacing what is on screen.
+    // Shows UTF-8 text, replacing the previous one. New text is always visible,
+    // even if the previous one was hidden with toggle().
     virtual void show(std::string_view text) = 0;
 
-    // Hides the text. Returns once it is gone from the screen, so a
+    // Hides the text if it is visible, shows it again if it was hidden.
+    virtual void toggle() = 0;
+
+    // Takes the text off the screen and returns once it is gone, so a
     // screenshot taken right after does not contain it.
-    virtual void hide() = 0;
+    virtual void suspend() = 0;
+
+    // Undoes suspend(): the text comes back unless it was hidden with toggle().
+    virtual void resume() = 0;
 };
 
 // Returns nullptr on platforms without an overlay implementation yet.

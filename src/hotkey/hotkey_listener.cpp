@@ -10,19 +10,19 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace ts {
 namespace {
 
-// libuiohook takes plain C callbacks without a user-data pointer,
-// so the running listener's state lives here.
-struct ListenerState {
-    const Hotkey* hotkey = nullptr;
-    const HotkeyListener::Callback* onPressed = nullptr;
-    bool comboHeld = false;  // suppresses auto-repeat while the keys stay down
+struct ActiveBinding {
+    const HotkeyBinding* binding = nullptr;
+    bool held = false;  // suppresses auto-repeat while the keys stay down
 };
 
-ListenerState state;
+// libuiohook takes plain C callbacks without a user-data pointer,
+// so the running listener's bindings live here. Empty when not running.
+std::vector<ActiveBinding> activeBindings;
 
 // Checks one left/right modifier pair of the event mask against the hotkey.
 bool sideMatches(std::uint16_t mask, std::uint16_t leftFlag, std::uint16_t rightFlag,
@@ -90,20 +90,26 @@ bool isTriggerInput(const Trigger& input, const Hotkey& hotkey) {
     return input.device == InputDevice::Keyboard && isModifierKey(input.code);
 }
 
-void dispatchEvent(uiohook_event* const event) {
-    if (state.hotkey == nullptr) {
+void handleButton(const ButtonEvent& button, std::uint16_t mask, ActiveBinding& active) {
+    const Hotkey& hotkey = active.binding->hotkey;
+    if (!isTriggerInput(button.input, hotkey)) {
         return;
     }
-    const std::optional<ButtonEvent> button = toButtonEvent(*event);
-    if (!button || !isTriggerInput(button->input, *state.hotkey)) {
-        return;
+    if (!button.pressed) {
+        active.held = false;
+    } else if (!active.held && modifiersMatch(mask, hotkey)) {
+        active.held = true;
+        active.binding->onPressed();
     }
+}
 
-    if (!button->pressed) {
-        state.comboHeld = false;
-    } else if (!state.comboHeld && modifiersMatch(event->mask, *state.hotkey)) {
-        state.comboHeld = true;
-        (*state.onPressed)();
+void dispatchEvent(uiohook_event* const event) {
+    const std::optional<ButtonEvent> button = toButtonEvent(*event);
+    if (!button) {
+        return;
+    }
+    for (ActiveBinding& active : activeBindings) {
+        handleButton(*button, event->mask, active);
     }
 }
 
@@ -146,20 +152,22 @@ std::string describeHookError(int status) {
 
 }  // namespace
 
-HotkeyListener::HotkeyListener(Hotkey hotkey, Callback onPressed)
-    : hotkey_(std::move(hotkey)), onPressed_(std::move(onPressed)) {}
+HotkeyListener::HotkeyListener(std::vector<HotkeyBinding> bindings)
+    : bindings_(std::move(bindings)) {}
 
 void HotkeyListener::run() {
-    if (state.hotkey != nullptr) {
+    if (!activeBindings.empty()) {
         throw std::logic_error("another HotkeyListener is already running");
     }
-    state = {.hotkey = &hotkey_, .onPressed = &onPressed_, .comboHeld = false};
+    for (const HotkeyBinding& binding : bindings_) {
+        activeBindings.push_back({.binding = &binding, .held = false});
+    }
 
     hook_set_logger_proc(&logLibraryMessage);
     hook_set_dispatch_proc(&dispatchEvent);
 
     const int status = hook_run();
-    state = {};
+    activeBindings.clear();
 
     if (status != UIOHOOK_SUCCESS) {
         throw std::runtime_error("cannot install keyboard hook: " + describeHookError(status));

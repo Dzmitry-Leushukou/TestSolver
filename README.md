@@ -51,12 +51,16 @@ On-screen answer (Windows only for now; on macOS/Linux answers go to the console
 | `OVERLAY_OUTLINE_COLOR` | outline color around the letters, hex `#RRGGBB` | `#000000` |
 | `OVERLAY_OPACITY` | opacity in percent, `1`-`100` | `100` |
 | `OVERLAY_FONT_SIZE` | font size in pixels | `48` |
-| `OVERLAY_SECONDS` | seconds until the answer disappears, `0` = until the next answer | `10` |
+| `OVERLAY_TOGGLE_HOTKEY` | key that hides the answer and shows it again, same syntax as `AI_HOTKEY` | none |
 
 The answer is plain text with no window frame: clicks go through it and it never
 takes focus, so it also works over fullscreen Chrome. Long answers wrap at half
-the screen width. It is hidden before each new screenshot, so it never ends up
-in what the model sees. It does not show over games in exclusive fullscreen mode.
+the screen width.
+
+The answer stays on screen until the next one arrives, also while the next one is
+being prepared. Only for the moment of the screenshot it is taken off the screen,
+so it never ends up in what the model sees. `OVERLAY_TOGGLE_HOTKEY` hides it and
+shows it again; a new answer always appears, even if the old one was hidden. It does not show over games in exclusive fullscreen mode.
 
 ## Hotkeys
 
