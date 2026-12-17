@@ -12,6 +12,7 @@
 #include "overlay/overlay.hpp"
 #include "platform/platform.hpp"
 
+#include <cstdlib>
 #include <exception>
 #include <filesystem>
 #include <memory>
@@ -57,6 +58,9 @@ int run(int argc, char* argv[]) {
     for (const ts::Hotkey& hotkey : config.retryHotkeys) {
         bindings.push_back({hotkey, retry});
     }
+    for (const ts::Hotkey& hotkey : config.exitHotkeys) {
+        bindings.push_back({hotkey, [] { std::_Exit(0); }});
+    }
     if (overlay) {
         for (const ts::Hotkey& hotkey : config.overlayToggleHotkeys) {
             bindings.push_back({hotkey, [&overlay] { overlay->toggle(); }});
@@ -70,6 +74,9 @@ int run(int argc, char* argv[]) {
     if (!config.retryHotkeys.empty()) {
         ts::console::info("Press {} to send the last screenshot again.",
                           ts::describeHotkeys(config.retryHotkeys));
+    }
+    if (!config.exitHotkeys.empty()) {
+        ts::console::info("Press {} to quit.", ts::describeHotkeys(config.exitHotkeys));
     }
     if (overlay && !config.overlayToggleHotkeys.empty()) {
         ts::console::info("Press {} to hide or show the answer.",

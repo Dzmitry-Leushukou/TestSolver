@@ -17,6 +17,7 @@ struct Config {
     std::string prompt;    // AI_PROMPT
     std::vector<Hotkey> hotkeys;       // AI_HOTKEY, at least one
     std::vector<Hotkey> retryHotkeys;  // AI_RETRY_HOTKEY, may be empty
+    std::vector<Hotkey> exitHotkeys;   // EXIT_HOTKEY, may be empty
     bool saveScreenshots;  // SAVE_SCREENSHOTS
     bool hideConsole;      // HIDE_CONSOLE
 

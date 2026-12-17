@@ -41,6 +41,7 @@ Open `bin/.env` in any text editor and fill it in:
 | `AI_PROMPT` | what to ask about the screenshot |
 | `AI_HOTKEY` | key combination, e.g. `Ctrl+Shift+S`, `LShift+RShift` or `Mouse4`; several separated by commas (see [Hotkeys](#hotkeys)) |
 | `AI_RETRY_HOTKEY` | key that sends the last screenshot again without taking a new one, e.g. after an error; same syntax as `AI_HOTKEY` (optional) |
+| `EXIT_HOTKEY` | key that closes the program; same syntax as `AI_HOTKEY` (optional) |
 | `SAVE_SCREENSHOTS` | `1` to save screenshots into `bin/screenshots` |
 | `HIDE_CONSOLE` | `1` to close the console window after start (Windows); the program keeps running in the background, errors show only on screen |
 
@@ -170,7 +171,7 @@ To use another settings file, pass it as an argument: `TestSolver.exe path\to\my
 |---|---|
 | `cannot open config file` | `bin/.env` is missing: rebuild, or copy `.env.example` to `bin/.env` |
 | `AI_... is missing or empty` | fill in that setting in `.env` |
-| `invalid hotkey` | check `AI_HOTKEY` or `OVERLAY_TOGGLE_HOTKEY`, example: `Ctrl+Shift+S` |
+| `invalid hotkey` | check `AI_HOTKEY`, `EXIT_HOTKEY` or `OVERLAY_TOGGLE_HOTKEY`, example: `Ctrl+Shift+S` |
 | `is listed twice` | remove the repeated hotkey from the list |
 | `is also in ...` | each hotkey can do only one thing: use different ones for asking, retrying and hiding the answer |
 | `empty entry between commas` | remove the extra comma |

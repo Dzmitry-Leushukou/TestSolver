@@ -138,6 +138,7 @@ Config Config::load(const std::filesystem::path& envFile) {
         .prompt = settings.required("AI_PROMPT"),
         .hotkeys = {},
         .retryHotkeys = {},
+        .exitHotkeys = {},
         .saveScreenshots = settings.flag("SAVE_SCREENSHOTS", false),
         .hideConsole = settings.flag("HIDE_CONSOLE", false),
         .overlay = std::nullopt,
@@ -150,6 +151,7 @@ Config Config::load(const std::filesystem::path& envFile) {
     }
     config.retryHotkeys =
         settings.parsed("AI_RETRY_HOTKEY", std::vector<Hotkey>{}, parseHotkeyList);
+    config.exitHotkeys = settings.parsed("EXIT_HOTKEY", std::vector<Hotkey>{}, parseHotkeyList);
 
     if (settings.flag("OVERLAY", true)) {
         config.overlay = loadOverlaySettings(settings);
@@ -159,6 +161,7 @@ Config Config::load(const std::filesystem::path& envFile) {
 
     checkNoSharedHotkeys(settings, {{"AI_HOTKEY", &config.hotkeys},
                                     {"AI_RETRY_HOTKEY", &config.retryHotkeys},
+                                    {"EXIT_HOTKEY", &config.exitHotkeys},
                                     {"OVERLAY_TOGGLE_HOTKEY", &config.overlayToggleHotkeys}});
 
     return config;
