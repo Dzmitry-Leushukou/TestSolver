@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -35,6 +36,9 @@ struct OverlaySettings {
     Rgb outlineColor{0, 0, 0};
     int opacityPercent = 100;  // 1..100
     int fontSize = 48;         // pixels
+
+    // Outline thickness in pixels, 0: no outline. Empty: picked from the font size.
+    std::optional<int> outlineWidth;
 
     // Shown while a request is running. Empty: the previous answer stays instead.
     std::string busyText;

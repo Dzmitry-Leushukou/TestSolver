@@ -92,6 +92,9 @@ OverlaySettings loadOverlaySettings(const SettingsReader& settings) {
         .outlineColor = settings.parsed("OVERLAY_OUTLINE_COLOR", defaults.outlineColor, parseColor),
         .opacityPercent = settings.integer("OVERLAY_OPACITY", defaults.opacityPercent, 1, 100),
         .fontSize = settings.integer("OVERLAY_FONT_SIZE", defaults.fontSize, 8, 400),
+        .outlineWidth = settings.optional("OVERLAY_OUTLINE_WIDTH").empty()
+                            ? defaults.outlineWidth
+                            : settings.integer("OVERLAY_OUTLINE_WIDTH", 0, 0, 50),
         .busyText = settings.optional("OVERLAY_BUSY_TEXT"),
     };
 }

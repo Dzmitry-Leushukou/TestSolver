@@ -193,7 +193,9 @@ private:
         const FontFamily segoe(L"Segoe UI");
         const FontFamily* family = segoe.IsAvailable() ? &segoe : FontFamily::GenericSansSerif();
         const auto fontSize = static_cast<REAL>(settings_.fontSize);
-        const REAL outline = std::max<REAL>(2, fontSize / 12);
+        const REAL outline = settings_.outlineWidth
+                                 ? static_cast<REAL>(*settings_.outlineWidth)
+                                 : std::max<REAL>(2, fontSize / 12);
         const int padding = static_cast<int>(outline) + 4;
 
         // Long answers wrap at half the screen width.
@@ -237,10 +239,12 @@ private:
             graphics.SetSmoothingMode(SmoothingModeAntiAlias);
             graphics.Clear(Color(0, 0, 0, 0));
 
-            // The pen is centred on the glyph edge; the fill then covers its inner half.
-            Pen border(toColor(settings_.outlineColor), outline * 2);
-            border.SetLineJoin(LineJoinRound);
-            graphics.DrawPath(&border, &path);
+            if (outline > 0) {
+                // The pen is centred on the glyph edge; the fill then covers its inner half.
+                Pen border(toColor(settings_.outlineColor), outline * 2);
+                border.SetLineJoin(LineJoinRound);
+                graphics.DrawPath(&border, &path);
+            }
 
             SolidBrush fill(toColor(settings_.textColor));
             graphics.FillPath(&fill, &path);

@@ -52,6 +52,7 @@ On-screen answer (Windows only for now; on macOS/Linux answers go to the console
 | `OVERLAY_POSITION` | `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`, or pixels `x,y` | `top-right` |
 | `OVERLAY_COLOR` | text color, hex `#RRGGBB` | `#FFFFFF` |
 | `OVERLAY_OUTLINE_COLOR` | outline color around the letters, hex `#RRGGBB` | `#000000` |
+| `OVERLAY_OUTLINE_WIDTH` | outline thickness in pixels, `0` = no outline; empty picks it from the font size | empty |
 | `OVERLAY_OPACITY` | opacity in percent, `1`-`100` | `100` |
 | `OVERLAY_FONT_SIZE` | font size in pixels | `48` |
 | `OVERLAY_BUSY_TEXT` | text shown while the screenshot is being processed; empty keeps the previous answer instead | empty |
