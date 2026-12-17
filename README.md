@@ -159,7 +159,7 @@ To use another settings file, pass it as an argument: `TestSolver.exe path\to\my
 - Got an error (`Error: ...` on screen) or a bad answer? Press `AI_RETRY_HOTKEY`:
   the same screenshot is sent again, even if the screen has changed since.
 - Quit with `Ctrl+C` or just close the window. With `HIDE_CONSOLE=1` there is no
-  window: end `TestSolver.exe` in Task Manager.
+  window: set `EXIT_HOTKEY` or end `TestSolver.exe` in Task Manager.
 - The `bin` folder can be moved anywhere: everything the program needs is inside.
 
 **macOS:** on first launch the system asks for **Accessibility** (keys) and
