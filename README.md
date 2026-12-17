@@ -102,7 +102,12 @@ work as prefixes too: `LeftShift`, `RightAlt`. The modifiers must match exactly:
 | Letters | `A` - `Z` |
 | Digits | `0` - `9` (top row) |
 | Function keys | `F1` - `F24` |
-| Other | `Space`, `Enter`, `Tab`, `Escape` (or `Esc`), `Backspace` |
+| Basic | `Space`, `Enter`, `Tab`, `Escape` (or `Esc`), `Backspace`, `CapsLock` |
+| Punctuation | `Backquote`, `Minus`, `Equals`, `OpenBracket`, `CloseBracket`, `Backslash`, `Semicolon`, `Quote`, `Comma`, `Period`, `Slash` |
+| Navigation | `Insert`, `Delete`, `Home`, `End`, `PageUp`, `PageDown`, `Up`, `Down`, `Left`, `Right` |
+| System | `PrintScreen`, `ScrollLock`, `Pause`, `Menu` |
+| Numpad | `NumLock`, `Num0` - `Num9`, `NumDivide`, `NumMultiply`, `NumSubtract`, `NumAdd`, `NumEnter`, `NumDecimal` |
+| Media | `MediaPlay`, `MediaStop`, `MediaPrevious`, `MediaNext`, `VolumeMute`, `VolumeUp`, `VolumeDown` |
 
 Keys are matched by their physical position, so any keyboard layout works.
 
@@ -121,13 +126,14 @@ button to a key such as `F13`-`F24` in the mouse's own software, then use that k
 
 **Rules**
 
-- Without modifiers, only `F1`-`F24` and `Mouse3`-`Mouse5` may be used. Plain
-  letters would fire while typing, `Mouse1`/`Mouse2` on every click.
+- Any key may be used alone, e.g. `Q`. A bare letter fires whenever you type it,
+  and the key still reaches the active window. Only `Mouse1` and `Mouse2` need a
+  modifier, as they would fire on every click.
 - A hotkey of modifiers only needs at least two of them, e.g. `LShift+RShift`
   or `Ctrl+Alt`.
 - One key or mouse button at most: `Ctrl+S+D` is not allowed.
 
-Examples: `Ctrl+Shift+S`, `LShift+RShift`, `Alt+Q`, `F8`, `Mouse4`, `Ctrl+Mouse5`, `RAlt+Space`.
+Examples: `Ctrl+Shift+S`, `LShift+RShift`, `Alt+Q`, `Q`, `F8`, `Mouse4`, `Ctrl+Mouse5`, `RAlt+Space`.
 
 **Several hotkeys for one action**
 

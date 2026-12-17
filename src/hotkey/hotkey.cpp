@@ -49,6 +49,53 @@ constexpr std::array triggerNames{
     key("ESCAPE", VC_ESCAPE),
     key("ESC", VC_ESCAPE),
     key("BACKSPACE", VC_BACKSPACE),
+    key("CAPSLOCK", VC_CAPS_LOCK),
+
+    key("BACKQUOTE", VC_BACKQUOTE),
+    key("MINUS", VC_MINUS),
+    key("EQUALS", VC_EQUALS),
+    key("OPENBRACKET", VC_OPEN_BRACKET),
+    key("CLOSEBRACKET", VC_CLOSE_BRACKET),
+    key("BACKSLASH", VC_BACK_SLASH),
+    key("SEMICOLON", VC_SEMICOLON),
+    key("QUOTE", VC_QUOTE),
+    key("COMMA", VC_COMMA),
+    key("PERIOD", VC_PERIOD),
+    key("SLASH", VC_SLASH),
+
+    key("PRINTSCREEN", VC_PRINTSCREEN),
+    key("SCROLLLOCK", VC_SCROLL_LOCK),
+    key("PAUSE", VC_PAUSE),
+    key("INSERT", VC_INSERT),
+    key("DELETE", VC_DELETE),
+    key("HOME", VC_HOME),
+    key("END", VC_END),
+    key("PAGEUP", VC_PAGE_UP),
+    key("PAGEDOWN", VC_PAGE_DOWN),
+    key("UP", VC_UP),
+    key("DOWN", VC_DOWN),
+    key("LEFT", VC_LEFT),
+    key("RIGHT", VC_RIGHT),
+    key("MENU", VC_CONTEXT_MENU),
+
+    key("NUMLOCK", VC_NUM_LOCK),
+    key("NUM0", VC_KP_0), key("NUM1", VC_KP_1), key("NUM2", VC_KP_2), key("NUM3", VC_KP_3),
+    key("NUM4", VC_KP_4), key("NUM5", VC_KP_5), key("NUM6", VC_KP_6), key("NUM7", VC_KP_7),
+    key("NUM8", VC_KP_8), key("NUM9", VC_KP_9),
+    key("NUMDIVIDE", VC_KP_DIVIDE),
+    key("NUMMULTIPLY", VC_KP_MULTIPLY),
+    key("NUMSUBTRACT", VC_KP_SUBTRACT),
+    key("NUMADD", VC_KP_ADD),
+    key("NUMENTER", VC_KP_ENTER),
+    key("NUMDECIMAL", VC_KP_SEPARATOR),
+
+    key("MEDIAPLAY", VC_MEDIA_PLAY),
+    key("MEDIASTOP", VC_MEDIA_STOP),
+    key("MEDIAPREVIOUS", VC_MEDIA_PREVIOUS),
+    key("MEDIANEXT", VC_MEDIA_NEXT),
+    key("VOLUMEMUTE", VC_VOLUME_MUTE),
+    key("VOLUMEUP", VC_VOLUME_UP),
+    key("VOLUMEDOWN", VC_VOLUME_DOWN),
 
     mouse("MOUSE1", MOUSE_BUTTON1),  // left
     mouse("MOUSE2", MOUSE_BUTTON2),  // right
@@ -169,13 +216,10 @@ const TriggerName* findTrigger(const std::string& token) {
     return it == triggerNames.end() ? nullptr : &*it;
 }
 
-// Whether the trigger may be used without modifiers. Letters, digits and the
-// like would fire on normal typing, the left and right buttons on every click.
+// Whether the trigger may be used without modifiers. The left and right
+// mouse buttons would fire on every click.
 bool mayStandAlone(const TriggerName& named) {
-    if (named.trigger.device == InputDevice::Mouse) {
-        return named.trigger.code >= MOUSE_BUTTON3;
-    }
-    return named.name.size() > 1 && named.name.front() == 'F';  // F1-F24
+    return named.trigger.device == InputDevice::Keyboard || named.trigger.code >= MOUSE_BUTTON3;
 }
 
 void appendModifier(std::vector<std::string>& parts, ModifierSide side, std::string_view name) {
@@ -259,8 +303,8 @@ Hotkey parseHotkey(std::string_view text) {
         }
     } else {
         if (modifiers == 0 && !mayStandAlone(*trigger)) {
-            throw fail("add a modifier (Ctrl, Shift, Alt, Win); only F1-F24 and "
-                       "Mouse3-Mouse5 may be used alone");
+            throw fail("add a modifier (Ctrl, Shift, Alt, Win); Mouse1 and Mouse2 "
+                       "cannot be used alone");
         }
         hotkey.trigger = trigger->trigger;
     }
