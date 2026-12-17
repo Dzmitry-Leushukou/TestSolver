@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace ts {
 
@@ -14,15 +15,15 @@ namespace ts {
 struct Config {
     ChatSettings chat;     // AI_BASE_URL, AI_API_KEY, AI_MODEL
     std::string prompt;    // AI_PROMPT
-    Hotkey hotkey;         // AI_HOTKEY
+    std::vector<Hotkey> hotkeys;  // AI_HOTKEY, at least one
     bool saveScreenshots;  // SAVE_SCREENSHOTS
     bool hideConsole;      // HIDE_CONSOLE
 
     // OVERLAY_* settings; empty when OVERLAY=0 (answers go to the console only).
     std::optional<OverlaySettings> overlay;
 
-    // OVERLAY_TOGGLE_HOTKEY: hides and shows the answer on screen. Optional.
-    std::optional<Hotkey> overlayToggleHotkey;
+    // OVERLAY_TOGGLE_HOTKEY: hide and show the answer on screen. May be empty.
+    std::vector<Hotkey> overlayToggleHotkeys;
 
     // Loads and validates the file. Throws std::runtime_error naming the
     // missing or invalid setting.

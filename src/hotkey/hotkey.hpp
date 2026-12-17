@@ -4,6 +4,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace ts {
 
@@ -46,5 +47,12 @@ struct Hotkey {
 // Parses "Ctrl+Shift+S"-style text (case-insensitive).
 // Throws std::invalid_argument with a readable message on bad input.
 Hotkey parseHotkey(std::string_view text);
+
+// Parses a comma-separated list of hotkeys, e.g. "Ctrl+Shift+S, Mouse4".
+// Throws std::invalid_argument on a bad entry or one listed twice.
+std::vector<Hotkey> parseHotkeyList(std::string_view text);
+
+// Joins the hotkeys' text for messages: "Ctrl+Shift+S or Mouse4".
+std::string describeHotkeys(const std::vector<Hotkey>& hotkeys);
 
 }  // namespace ts

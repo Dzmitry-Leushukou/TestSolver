@@ -44,16 +44,23 @@ int run(int argc, char* argv[]) {
     ts::RequestWorker worker([&assistant](const ts::CancellationToken& cancel) {
         assistant.handleRequest(cancel);
     });
-    std::vector<ts::HotkeyBinding> bindings{{config.hotkey, [&worker] { worker.trigger(); }}};
-    if (overlay && config.overlayToggleHotkey) {
-        bindings.push_back({*config.overlayToggleHotkey, [&overlay] { overlay->toggle(); }});
+    std::vector<ts::HotkeyBinding> bindings;
+    for (const ts::Hotkey& hotkey : config.hotkeys) {
+        bindings.push_back({hotkey, [&worker] { worker.trigger(); }});
+    }
+    if (overlay) {
+        for (const ts::Hotkey& hotkey : config.overlayToggleHotkeys) {
+            bindings.push_back({hotkey, [&overlay] { overlay->toggle(); }});
+        }
     }
     ts::HotkeyListener listener(std::move(bindings));
 
     ts::console::info("Model: {} at {}", config.chat.model, config.chat.baseUrl);
-    ts::console::info("Ready. Press {} to ask, Ctrl+C to quit.", config.hotkey.text);
-    if (overlay && config.overlayToggleHotkey) {
-        ts::console::info("Press {} to hide or show the answer.", config.overlayToggleHotkey->text);
+    ts::console::info("Ready. Press {} to ask, Ctrl+C to quit.",
+                      ts::describeHotkeys(config.hotkeys));
+    if (overlay && !config.overlayToggleHotkeys.empty()) {
+        ts::console::info("Press {} to hide or show the answer.",
+                          ts::describeHotkeys(config.overlayToggleHotkeys));
     }
 
     if (config.hideConsole && !ts::platform::detachConsole()) {

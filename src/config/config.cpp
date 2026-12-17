@@ -108,27 +108,30 @@ Config Config::load(const std::filesystem::path& envFile) {
                 .model = settings.required("AI_MODEL"),
             },
         .prompt = settings.required("AI_PROMPT"),
-        .hotkey = {},
+        .hotkeys = {},
         .saveScreenshots = settings.flag("SAVE_SCREENSHOTS", false),
         .hideConsole = settings.flag("HIDE_CONSOLE", false),
         .overlay = std::nullopt,
-        .overlayToggleHotkey = std::nullopt,
+        .overlayToggleHotkeys = {},
     };
 
-    config.hotkey = settings.parsed("AI_HOTKEY", Hotkey{}, parseHotkey);
-    if (config.hotkey.text.empty()) {
+    config.hotkeys = settings.parsed("AI_HOTKEY", std::vector<Hotkey>{}, parseHotkeyList);
+    if (config.hotkeys.empty()) {
         throw settings.error("AI_HOTKEY", "is missing or empty");
     }
 
     if (settings.flag("OVERLAY", true)) {
         config.overlay = loadOverlaySettings(settings);
+        config.overlayToggleHotkeys =
+            settings.parsed("OVERLAY_TOGGLE_HOTKEY", std::vector<Hotkey>{}, parseHotkeyList);
 
-        const std::string toggle = settings.optional("OVERLAY_TOGGLE_HOTKEY");
-        if (!toggle.empty()) {
-            config.overlayToggleHotkey =
-                settings.parsed("OVERLAY_TOGGLE_HOTKEY", Hotkey{}, parseHotkey);
-            if (config.overlayToggleHotkey->text == config.hotkey.text) {
-                throw settings.error("OVERLAY_TOGGLE_HOTKEY", "must differ from AI_HOTKEY");
+        for (const Hotkey& toggle : config.overlayToggleHotkeys) {
+            for (const Hotkey& ask : config.hotkeys) {
+                if (toggle.text == ask.text) {
+                    throw settings.error(
+                        "OVERLAY_TOGGLE_HOTKEY",
+                        std::format("'{}' is also in AI_HOTKEY; one key, one action", toggle.text));
+                }
             }
         }
     }

@@ -75,16 +75,16 @@ std::string trimmed(std::string_view text) {
     return std::string(text.substr(first, last - first + 1));
 }
 
-std::vector<std::string> splitByPlus(std::string_view text) {
+std::vector<std::string> split(std::string_view text, char separator) {
     std::vector<std::string> parts;
     std::size_t start = 0;
     while (true) {
-        const auto plus = text.find('+', start);
-        parts.push_back(trimmed(text.substr(start, plus - start)));
-        if (plus == std::string_view::npos) {
+        const auto end = text.find(separator, start);
+        parts.push_back(trimmed(text.substr(start, end - start)));
+        if (end == std::string_view::npos) {
             return parts;
         }
-        start = plus + 1;
+        start = end + 1;
     }
 }
 
@@ -225,7 +225,7 @@ Hotkey parseHotkey(std::string_view text) {
     Hotkey hotkey;
     const TriggerName* trigger = nullptr;
 
-    for (const std::string& part : splitByPlus(text)) {
+    for (const std::string& part : split(text, '+')) {
         if (part.empty()) {
             throw fail("empty part between '+' signs");
         }
@@ -263,6 +263,35 @@ Hotkey parseHotkey(std::string_view text) {
 
     hotkey.text = describe(hotkey, trigger);
     return hotkey;
+}
+
+std::vector<Hotkey> parseHotkeyList(std::string_view text) {
+    std::vector<Hotkey> hotkeys;
+    for (const std::string& entry : split(text, ',')) {
+        if (entry.empty()) {
+            throw std::invalid_argument("empty entry between commas");
+        }
+        Hotkey hotkey = parseHotkey(entry);
+        // Compare normalized text, so "shift+ctrl+s" and "Ctrl+Shift+S" are one hotkey.
+        const bool repeated = std::ranges::any_of(
+            hotkeys, [&](const Hotkey& other) { return other.text == hotkey.text; });
+        if (repeated) {
+            throw std::invalid_argument(std::format("'{}' is listed twice", hotkey.text));
+        }
+        hotkeys.push_back(std::move(hotkey));
+    }
+    return hotkeys;
+}
+
+std::string describeHotkeys(const std::vector<Hotkey>& hotkeys) {
+    std::string result;
+    for (const Hotkey& hotkey : hotkeys) {
+        if (!result.empty()) {
+            result += " or ";
+        }
+        result += hotkey.text;
+    }
+    return result;
 }
 
 }  // namespace ts

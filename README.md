@@ -38,7 +38,7 @@ Open `bin/.env` in any text editor and fill it in:
 | `AI_API_KEY` | your API key |
 | `AI_MODEL` | a model that understands images, e.g. `gpt-4o-mini` |
 | `AI_PROMPT` | what to ask about the screenshot |
-| `AI_HOTKEY` | key combination, e.g. `Ctrl+Shift+S`, `LShift+RShift` or `Mouse4` (see [Hotkeys](#hotkeys)) |
+| `AI_HOTKEY` | key combination, e.g. `Ctrl+Shift+S`, `LShift+RShift` or `Mouse4`; several separated by commas (see [Hotkeys](#hotkeys)) |
 | `SAVE_SCREENSHOTS` | `1` to save screenshots into `bin/screenshots` |
 | `HIDE_CONSOLE` | `1` to close the console window after start (Windows); the program keeps running in the background, errors show only on screen |
 
@@ -52,7 +52,7 @@ On-screen answer (Windows only for now; on macOS/Linux answers go to the console
 | `OVERLAY_OUTLINE_COLOR` | outline color around the letters, hex `#RRGGBB` | `#000000` |
 | `OVERLAY_OPACITY` | opacity in percent, `1`-`100` | `100` |
 | `OVERLAY_FONT_SIZE` | font size in pixels | `48` |
-| `OVERLAY_TOGGLE_HOTKEY` | key that hides the answer and shows it again, same syntax as `AI_HOTKEY` | none |
+| `OVERLAY_TOGGLE_HOTKEY` | key that hides the answer and shows it again, same syntax as `AI_HOTKEY` (commas for several) | none |
 
 The answer is plain text with no window frame: clicks go through it and it never
 takes focus, so it also works over fullscreen Chrome. Long answers wrap at half
@@ -117,6 +117,17 @@ button to a key such as `F13`-`F24` in the mouse's own software, then use that k
 
 Examples: `Ctrl+Shift+S`, `LShift+RShift`, `Alt+Q`, `F8`, `Mouse4`, `Ctrl+Mouse5`, `RAlt+Space`.
 
+**Several hotkeys for one action**
+
+List them separated by commas; any of them works:
+
+```
+AI_HOTKEY=LShift+RShift, Mouse4
+OVERLAY_TOGGLE_HOTKEY=Mouse5, F9
+```
+
+The same hotkey can't be listed twice, and can't be used for both actions.
+
 ## 3. Run
 
 Start `bin/TestSolver` (on Windows `bin\TestSolver.exe`). Press your key
@@ -140,7 +151,9 @@ To use another settings file, pass it as an argument: `TestSolver.exe path\to\my
 | `cannot open config file` | `bin/.env` is missing: rebuild, or copy `.env.example` to `bin/.env` |
 | `AI_... is missing or empty` | fill in that setting in `.env` |
 | `invalid hotkey` | check `AI_HOTKEY` or `OVERLAY_TOGGLE_HOTKEY`, example: `Ctrl+Shift+S` |
-| `must differ from AI_HOTKEY` | pick another `OVERLAY_TOGGLE_HOTKEY` |
+| `is listed twice` | remove the repeated hotkey from the list |
+| `is also in AI_HOTKEY` | use different hotkeys for asking and for hiding the answer |
+| `empty entry between commas` | remove the extra comma |
 | `OVERLAY_...` errors | fix that value, allowed ones are in [Configure](#2-configure) |
 | `API error 401` | wrong `AI_API_KEY` |
 | `API error 400/404` | wrong `AI_MODEL`, or the model does not understand images |
