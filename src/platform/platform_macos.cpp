@@ -24,4 +24,8 @@ std::filesystem::path executableDirectory() {
     return std::filesystem::canonical(buffer).parent_path();
 }
 
+bool detachConsole() {
+    return false;  // the terminal belongs to the user's shell
+}
+
 }  // namespace ts::platform

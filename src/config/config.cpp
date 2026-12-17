@@ -110,6 +110,7 @@ Config Config::load(const std::filesystem::path& envFile) {
         .prompt = settings.required("AI_PROMPT"),
         .hotkey = {},
         .saveScreenshots = settings.flag("SAVE_SCREENSHOTS", false),
+        .hideConsole = settings.flag("HIDE_CONSOLE", false),
         .overlay = std::nullopt,
         .overlayToggleHotkey = std::nullopt,
     };

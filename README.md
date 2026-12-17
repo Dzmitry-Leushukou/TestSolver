@@ -40,6 +40,7 @@ Open `bin/.env` in any text editor and fill it in:
 | `AI_PROMPT` | what to ask about the screenshot |
 | `AI_HOTKEY` | key combination, e.g. `Ctrl+Shift+S`, `LShift+RShift` or `Mouse4` (see [Hotkeys](#hotkeys)) |
 | `SAVE_SCREENSHOTS` | `1` to save screenshots into `bin/screenshots` |
+| `HIDE_CONSOLE` | `1` to close the console window after start (Windows); the program keeps running in the background |
 
 On-screen answer (Windows only for now; on macOS/Linux answers go to the console):
 
@@ -123,7 +124,8 @@ program window.
 To use another settings file, pass it as an argument: `TestSolver.exe path\to\my.env`.
 
 - Pressed it again while waiting? The old request is cancelled and a new screenshot is sent.
-- Quit with `Ctrl+C` or just close the window.
+- Quit with `Ctrl+C` or just close the window. With `HIDE_CONSOLE=1` there is no
+  window: end `TestSolver.exe` in Task Manager.
 - The `bin` folder can be moved anywhere: everything the program needs is inside.
 
 **macOS:** on first launch the system asks for **Accessibility** (keys) and

@@ -14,4 +14,9 @@ void initializeProcess();
 // Directory containing the running executable.
 std::filesystem::path executableDirectory();
 
+// Detaches from the console. A console window opened just for this program
+// (e.g. on double-click) closes; console output is lost from then on.
+// Returns false where not supported.
+bool detachConsole();
+
 }  // namespace ts::platform

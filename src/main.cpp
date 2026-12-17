@@ -56,6 +56,10 @@ int run(int argc, char* argv[]) {
         ts::console::info("Press {} to hide or show the answer.", config.overlayToggleHotkey->text);
     }
 
+    if (config.hideConsole && !ts::platform::detachConsole()) {
+        ts::console::warn("HIDE_CONSOLE is not supported on this OS, the console stays.");
+    }
+
     listener.run();  // blocks until the process is terminated
     return 0;
 }

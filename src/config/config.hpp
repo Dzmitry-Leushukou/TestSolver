@@ -16,6 +16,7 @@ struct Config {
     std::string prompt;    // AI_PROMPT
     Hotkey hotkey;         // AI_HOTKEY
     bool saveScreenshots;  // SAVE_SCREENSHOTS
+    bool hideConsole;      // HIDE_CONSOLE
 
     // OVERLAY_* settings; empty when OVERLAY=0 (answers go to the console only).
     std::optional<OverlaySettings> overlay;

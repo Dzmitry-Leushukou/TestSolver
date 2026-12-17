@@ -15,6 +15,12 @@ void initializeProcess() {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 }
 
+bool detachConsole() {
+    // FreeConsole rather than hiding the window: when started from cmd, the
+    // console belongs to cmd and must stay visible.
+    return FreeConsole() != 0;
+}
+
 std::filesystem::path executableDirectory() {
     std::wstring buffer(MAX_PATH, L'\0');
     while (true) {
