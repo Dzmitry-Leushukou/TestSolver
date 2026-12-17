@@ -52,6 +52,10 @@ Hotkey parseHotkey(std::string_view text);
 // Throws std::invalid_argument on a bad entry or one listed twice.
 std::vector<Hotkey> parseHotkeyList(std::string_view text);
 
+// The name a key or mouse button has in hotkey text ("S", "Space", "Mouse4"),
+// or nothing if it cannot be used in a hotkey.
+std::optional<std::string> triggerName(const Trigger& trigger);
+
 // Joins the hotkeys' text for messages: "Ctrl+Shift+S or Mouse4".
 std::string describeHotkeys(const std::vector<Hotkey>& hotkeys);
 

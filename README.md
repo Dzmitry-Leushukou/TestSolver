@@ -17,7 +17,8 @@ sh build.sh
 ```
 
 The first build takes a couple of minutes because it downloads libraries.
-The finished program appears in the `bin` folder.
+The finished program appears in the `bin` folder, next to `HotkeyFinder`, a
+helper that shows the text of any key combination (see [Hotkeys](#hotkeys)).
 
 > You need **CMake** and a C++ compiler. If they are missing, the script tells you what to install.
 >
@@ -69,6 +70,12 @@ It does not show over games in exclusive fullscreen mode.
 
 A hotkey is up to one **key or mouse button**, plus any number of **modifiers**,
 joined with `+`. Case and spaces don't matter: `ctrl + shift + s` works too.
+
+**Don't want to type it?** Run `bin/HotkeyFinder` (on Windows `bin\HotkeyFinder.exe`)
+and press the combination in any window. It prints the text to put into `.env`,
+or why that combination can't be used. Where it matters, it also shows the
+variant for the exact keys you pressed, e.g. `LCtrl+F8` next to `Ctrl+F8`.
+Close its window to quit.
 
 **Modifiers**
 

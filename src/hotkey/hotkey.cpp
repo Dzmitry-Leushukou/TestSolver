@@ -191,6 +191,14 @@ void appendModifier(std::vector<std::string>& parts, ModifierSide side, std::str
     }
 }
 
+// "SPACE" -> "Space", "MOUSE4" -> "Mouse4", "F5" stays "F5".
+std::string displayName(const TriggerName& trigger) {
+    std::string name(trigger.name);
+    std::transform(name.begin() + 1, name.end(), name.begin() + 1,
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return name;
+}
+
 // Canonical text, e.g. "Ctrl+Shift+S", "LShift+RShift", "RAlt+Mouse4".
 std::string describe(const Hotkey& hotkey, const TriggerName* trigger) {
     std::vector<std::string> parts;
@@ -200,11 +208,7 @@ std::string describe(const Hotkey& hotkey, const TriggerName* trigger) {
     appendModifier(parts, hotkey.meta, "Win");
 
     if (trigger != nullptr) {
-        // "SPACE" -> "Space", "MOUSE4" -> "Mouse4", "F5" stays "F5".
-        std::string name(trigger->name);
-        std::transform(name.begin() + 1, name.end(), name.begin() + 1,
-                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-        parts.push_back(std::move(name));
+        parts.push_back(displayName(*trigger));
     }
 
     std::string text;
@@ -281,6 +285,15 @@ std::vector<Hotkey> parseHotkeyList(std::string_view text) {
         hotkeys.push_back(std::move(hotkey));
     }
     return hotkeys;
+}
+
+std::optional<std::string> triggerName(const Trigger& trigger) {
+    // The first entry wins where a key has several names ("Escape", not "Esc").
+    const auto it = std::ranges::find(triggerNames, trigger, &TriggerName::trigger);
+    if (it == triggerNames.end()) {
+        return std::nullopt;
+    }
+    return displayName(*it);
 }
 
 std::string describeHotkeys(const std::vector<Hotkey>& hotkeys) {

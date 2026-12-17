@@ -1,6 +1,6 @@
 @echo off
 rem Builds TestSolver on Windows. Just double-click this file.
-rem Result: bin\TestSolver.exe and bin\.env
+rem Result: bin\TestSolver.exe, bin\HotkeyFinder.exe and bin\.env
 
 setlocal
 cd /d "%~dp0"
@@ -40,6 +40,7 @@ if errorlevel 1 goto :fail
 echo.
 echo ============================================================
 echo  Done!  Program:  bin\TestSolver.exe
+echo  To find the text of a key combination: bin\HotkeyFinder.exe
 echo  Now open bin\.env, fill in your settings, then run the program.
 echo ============================================================
 echo.

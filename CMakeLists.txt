@@ -27,6 +27,29 @@ include(Dependencies)
 # Sources
 # ---------------------------------------------------------------------------
 
+# Settings shared by both programs.
+function(ts_configure_target target)
+    target_include_directories(${target} PRIVATE src)
+    # The finished programs always land in <project>/bin, whatever the generator.
+    # ($<0:> stops multi-config generators from adding a Release/Debug subfolder.)
+    set_target_properties(${target} PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/bin/$<0:>")
+    if(WIN32)
+        # Windows 10+ API surface (SetProcessDpiAwarenessContext etc.).
+        target_compile_definitions(${target} PRIVATE
+            _WIN32_WINNT=0x0A00 WINVER=0x0A00 NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
+        if(MINGW)
+            # Ship a single self-contained exe: no libstdc++/libgcc DLLs next to it.
+            target_link_options(${target} PRIVATE -static)
+        endif()
+    endif()
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    elseif(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /utf-8)
+    endif()
+endfunction()
+
 set(COMMON_SOURCES
     src/main.cpp
     src/app/assistant.cpp
@@ -45,29 +68,32 @@ set(COMMON_SOURCES
 )
 
 if(WIN32)
+    set(PLATFORM_SOURCE src/platform/platform_windows.cpp)
     set(PLATFORM_SOURCES
         src/capture/screen_capture_windows.cpp
-        src/overlay/overlay_windows.cpp
-        src/platform/platform_windows.cpp)
+        src/overlay/overlay_windows.cpp)
 elseif(APPLE)
+    set(PLATFORM_SOURCE src/platform/platform_macos.cpp)
     set(PLATFORM_SOURCES
         src/capture/screen_capture_macos.mm
-        src/overlay/overlay_unsupported.cpp
-        src/platform/platform_macos.cpp)
+        src/overlay/overlay_unsupported.cpp)
 else()
+    set(PLATFORM_SOURCE src/platform/platform_linux.cpp)
     set(PLATFORM_SOURCES
         src/capture/screen_capture_x11.cpp
-        src/overlay/overlay_unsupported.cpp
-        src/platform/platform_linux.cpp)
+        src/overlay/overlay_unsupported.cpp)
 endif()
 
-add_executable(TestSolver ${COMMON_SOURCES} ${PLATFORM_SOURCES})
-target_include_directories(TestSolver PRIVATE src)
+add_executable(TestSolver ${COMMON_SOURCES} ${PLATFORM_SOURCES} ${PLATFORM_SOURCE})
+ts_configure_target(TestSolver)
 
-# The finished program always lands in <project>/bin, whatever the generator.
-# ($<0:> stops multi-config generators from adding a Release/Debug subfolder.)
-set_target_properties(TestSolver PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/bin/$<0:>")
+# HotkeyFinder: press a key combination, get its text for .env.
+add_executable(HotkeyFinder
+    src/tools/hotkey_finder.cpp
+    src/hotkey/hotkey.cpp
+    ${PLATFORM_SOURCE})
+ts_configure_target(HotkeyFinder)
+target_link_libraries(HotkeyFinder PRIVATE uiohook)
 
 target_link_libraries(TestSolver PRIVATE
     CURL::libcurl
@@ -80,14 +106,7 @@ target_link_libraries(TestSolver PRIVATE
 # ---------------------------------------------------------------------------
 
 if(WIN32)
-    # Windows 10+ API surface (SetProcessDpiAwarenessContext etc.).
-    target_compile_definitions(TestSolver PRIVATE
-        _WIN32_WINNT=0x0A00 WINVER=0x0A00 NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
     target_link_libraries(TestSolver PRIVATE user32 gdi32 gdiplus dwmapi)
-    if(MINGW)
-        # Ship a single self-contained exe: no libstdc++/libgcc DLLs next to it.
-        target_link_options(TestSolver PRIVATE -static)
-    endif()
 elseif(APPLE)
     set_source_files_properties(src/capture/screen_capture_macos.mm
         PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
@@ -101,12 +120,6 @@ else()
         message(FATAL_ERROR "libXrandr development files are required")
     endif()
     target_link_libraries(TestSolver PRIVATE X11::X11 X11::Xrandr)
-endif()
-
-if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(TestSolver PRIVATE -Wall -Wextra -Wpedantic)
-elseif(MSVC)
-    target_compile_options(TestSolver PRIVATE /W4 /utf-8)
 endif()
 
 # Put a ready-to-edit .env next to the program on the first build.
