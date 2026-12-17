@@ -11,6 +11,7 @@
 #include <chrono>
 #include <format>
 #include <fstream>
+#include <stdexcept>
 #include <system_error>
 #include <utility>
 
@@ -74,9 +75,9 @@ Assistant::Assistant(const Config& config, std::filesystem::path screenshotDir,
     }
 }
 
-void Assistant::handleRequest(const CancellationToken& cancel) const {
+void Assistant::reportFailures(const std::function<void()>& round) const {
     try {
-        runRound(cancel);
+        round();
     } catch (const OperationCancelled&) {
         console::warn("Request cancelled: a newer one replaced it.");
     } catch (const std::exception& e) {
@@ -87,21 +88,40 @@ void Assistant::handleRequest(const CancellationToken& cancel) const {
     }
 }
 
-void Assistant::runRound(const CancellationToken& cancel) const {
-    // Until the answer arrives the screen shows the busy text, or the previous
-    // answer if there is none; neither ends up in the screenshot.
-    console::info("Capturing screen...");
-    const Image screenshot = captureScreen(overlay_, busyText_);
-    const std::vector<std::uint8_t> png = encodePng(screenshot);
+void Assistant::ask(const CancellationToken& cancel) {
+    reportFailures([&] {
+        // Until the answer arrives the screen shows the busy text, or the previous
+        // answer if there is none; neither ends up in the screenshot.
+        console::info("Capturing screen...");
+        const Image image = captureScreen(overlay_, busyText_);
+        lastScreenshot_ = Screenshot{encodePng(image), image.width, image.height};
 
-    if (screenshotDir_) {
-        saveScreenshot(png);
-    }
+        if (screenshotDir_) {
+            saveScreenshot(lastScreenshot_->png);
+        }
+        send(*lastScreenshot_, cancel);
+    });
+}
+
+void Assistant::retry(const CancellationToken& cancel) {
+    reportFailures([&] {
+        if (!lastScreenshot_) {
+            throw std::runtime_error("nothing to retry yet: no screenshot was taken");
+        }
+        console::info("Retrying with the last screenshot...");
+        if (overlay_ != nullptr && !busyText_.empty()) {
+            overlay_->show(busyText_);
+        }
+        send(*lastScreenshot_, cancel);
+    });
+}
+
+void Assistant::send(const Screenshot& screenshot, const CancellationToken& cancel) const {
     cancel.throwIfCancelled();
-
     console::info("Sending {}x{} screenshot ({} KB), waiting for the answer...",
-                  screenshot.width, screenshot.height, png.size() / 1024);
-    const std::string answer = chat_.askAboutImage(prompt_, encodeBase64(png), cancel);
+                  screenshot.width, screenshot.height, screenshot.png.size() / 1024);
+    const std::string answer =
+        chat_.askAboutImage(prompt_, encodeBase64(screenshot.png), cancel);
 
     console::printAnswer(answer);
     if (overlay_ != nullptr) {

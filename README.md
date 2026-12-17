@@ -40,6 +40,7 @@ Open `bin/.env` in any text editor and fill it in:
 | `AI_MODEL` | a model that understands images, e.g. `gpt-4o-mini` |
 | `AI_PROMPT` | what to ask about the screenshot |
 | `AI_HOTKEY` | key combination, e.g. `Ctrl+Shift+S`, `LShift+RShift` or `Mouse4`; several separated by commas (see [Hotkeys](#hotkeys)) |
+| `AI_RETRY_HOTKEY` | key that sends the last screenshot again without taking a new one, e.g. after an error; same syntax as `AI_HOTKEY` (optional) |
 | `SAVE_SCREENSHOTS` | `1` to save screenshots into `bin/screenshots` |
 | `HIDE_CONSOLE` | `1` to close the console window after start (Windows); the program keeps running in the background, errors show only on screen |
 
@@ -136,7 +137,7 @@ AI_HOTKEY=LShift+RShift, Mouse4
 OVERLAY_TOGGLE_HOTKEY=Mouse5, F9
 ```
 
-The same hotkey can't be listed twice, and can't be used for both actions.
+The same hotkey can't be listed twice, and can't be used for two different actions.
 
 ## 3. Run
 
@@ -147,6 +148,8 @@ program window.
 To use another settings file, pass it as an argument: `TestSolver.exe path\to\my.env`.
 
 - Pressed it again while waiting? The old request is cancelled and a new screenshot is sent.
+- Got an error (`Error: ...` on screen) or a bad answer? Press `AI_RETRY_HOTKEY`:
+  the same screenshot is sent again, even if the screen has changed since.
 - Quit with `Ctrl+C` or just close the window. With `HIDE_CONSOLE=1` there is no
   window: end `TestSolver.exe` in Task Manager.
 - The `bin` folder can be moved anywhere: everything the program needs is inside.
@@ -162,7 +165,7 @@ To use another settings file, pass it as an argument: `TestSolver.exe path\to\my
 | `AI_... is missing or empty` | fill in that setting in `.env` |
 | `invalid hotkey` | check `AI_HOTKEY` or `OVERLAY_TOGGLE_HOTKEY`, example: `Ctrl+Shift+S` |
 | `is listed twice` | remove the repeated hotkey from the list |
-| `is also in AI_HOTKEY` | use different hotkeys for asking and for hiding the answer |
+| `is also in ...` | each hotkey can do only one thing: use different ones for asking, retrying and hiding the answer |
 | `empty entry between commas` | remove the extra comma |
 | `OVERLAY_...` errors | fix that value, allowed ones are in [Configure](#2-configure) |
 | `API error 401` | wrong `AI_API_KEY` |

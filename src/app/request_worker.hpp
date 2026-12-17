@@ -11,28 +11,28 @@
 
 namespace ts {
 
-// Runs a job on a background thread with "latest request wins" semantics.
+// Runs jobs on a background thread with "latest request wins" semantics.
 //
-// trigger() never blocks. If a job is already running it is told to cancel
-// (through its CancellationToken) and the job is started again once it
-// returns. Several triggers in a row collapse into a single new run.
+// submit() never blocks. If a job is already running it is told to cancel
+// (through its CancellationToken), and the new job starts once it returns.
+// Several submits in a row collapse into one run of the last job.
 class RequestWorker {
 public:
+    // Must not throw: report errors inside the job.
     using Job = std::function<void(const CancellationToken&)>;
 
-    // `job` must not throw: report errors inside it.
-    explicit RequestWorker(Job job);
+    RequestWorker();
     ~RequestWorker();  // cancels the running job and waits for it
 
     RequestWorker(const RequestWorker&) = delete;
     RequestWorker& operator=(const RequestWorker&) = delete;
 
-    void trigger();
+    void submit(Job job);
 
 private:
     void loop();
 
-    Job job_;
+    Job pendingJob_;  // guarded by mutex_
     std::atomic<std::uint64_t> latestTicket_{0};  // bumped by every trigger()
     std::uint64_t startedTicket_ = 0;             // touched only by the worker thread
     bool stopping_ = false;

@@ -4,6 +4,7 @@
 
 #include <charconv>
 #include <format>
+#include <initializer_list>
 #include <map>
 #include <stdexcept>
 #include <system_error>
@@ -95,6 +96,29 @@ OverlaySettings loadOverlaySettings(const SettingsReader& settings) {
     };
 }
 
+struct HotkeySetting {
+    const char* key;
+    const std::vector<Hotkey>* hotkeys;
+};
+
+// One hotkey, one action: the same hotkey in two settings is an error.
+void checkNoSharedHotkeys(const SettingsReader& settings,
+                          std::initializer_list<HotkeySetting> list) {
+    for (auto first = list.begin(); first != list.end(); ++first) {
+        for (auto second = first + 1; second != list.end(); ++second) {
+            for (const Hotkey& a : *first->hotkeys) {
+                for (const Hotkey& b : *second->hotkeys) {
+                    if (a.text == b.text) {
+                        throw settings.error(
+                            second->key, std::format("'{}' is also in {}; one key, one action",
+                                                     b.text, first->key));
+                    }
+                }
+            }
+        }
+    }
+}
+
 }  // namespace
 
 Config Config::load(const std::filesystem::path& envFile) {
@@ -110,6 +134,7 @@ Config Config::load(const std::filesystem::path& envFile) {
             },
         .prompt = settings.required("AI_PROMPT"),
         .hotkeys = {},
+        .retryHotkeys = {},
         .saveScreenshots = settings.flag("SAVE_SCREENSHOTS", false),
         .hideConsole = settings.flag("HIDE_CONSOLE", false),
         .overlay = std::nullopt,
@@ -120,22 +145,18 @@ Config Config::load(const std::filesystem::path& envFile) {
     if (config.hotkeys.empty()) {
         throw settings.error("AI_HOTKEY", "is missing or empty");
     }
+    config.retryHotkeys =
+        settings.parsed("AI_RETRY_HOTKEY", std::vector<Hotkey>{}, parseHotkeyList);
 
     if (settings.flag("OVERLAY", true)) {
         config.overlay = loadOverlaySettings(settings);
         config.overlayToggleHotkeys =
             settings.parsed("OVERLAY_TOGGLE_HOTKEY", std::vector<Hotkey>{}, parseHotkeyList);
-
-        for (const Hotkey& toggle : config.overlayToggleHotkeys) {
-            for (const Hotkey& ask : config.hotkeys) {
-                if (toggle.text == ask.text) {
-                    throw settings.error(
-                        "OVERLAY_TOGGLE_HOTKEY",
-                        std::format("'{}' is also in AI_HOTKEY; one key, one action", toggle.text));
-                }
-            }
-        }
     }
+
+    checkNoSharedHotkeys(settings, {{"AI_HOTKEY", &config.hotkeys},
+                                    {"AI_RETRY_HOTKEY", &config.retryHotkeys},
+                                    {"OVERLAY_TOGGLE_HOTKEY", &config.overlayToggleHotkeys}});
 
     return config;
 }

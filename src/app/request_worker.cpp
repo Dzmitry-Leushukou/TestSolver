@@ -4,8 +4,7 @@
 
 namespace ts {
 
-RequestWorker::RequestWorker(Job job)
-    : job_(std::move(job)), thread_([this] { loop(); }) {}
+RequestWorker::RequestWorker() : thread_([this] { loop(); }) {}
 
 RequestWorker::~RequestWorker() {
     {
@@ -17,9 +16,10 @@ RequestWorker::~RequestWorker() {
     thread_.join();
 }
 
-void RequestWorker::trigger() {
+void RequestWorker::submit(Job job) {
     {
         const std::scoped_lock lock(mutex_);
+        pendingJob_ = std::move(job);
         latestTicket_.fetch_add(1);
     }
     wakeUp_.notify_one();
@@ -28,6 +28,7 @@ void RequestWorker::trigger() {
 void RequestWorker::loop() {
     while (true) {
         std::uint64_t ticket = 0;
+        Job job;
         {
             std::unique_lock lock(mutex_);
             wakeUp_.wait(lock, [this] { return stopping_ || latestTicket_ != startedTicket_; });
@@ -36,8 +37,9 @@ void RequestWorker::loop() {
             }
             ticket = latestTicket_;
             startedTicket_ = ticket;
+            job = std::move(pendingJob_);
         }
-        job_(CancellationToken(latestTicket_, ticket));
+        job(CancellationToken(latestTicket_, ticket));
     }
 }
 

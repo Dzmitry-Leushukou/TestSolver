@@ -38,15 +38,24 @@ int run(int argc, char* argv[]) {
         }
     }
 
-    const ts::Assistant assistant(config, appDir / "screenshots", overlay.get());
+    ts::Assistant assistant(config, appDir / "screenshots", overlay.get());
 
     // Work happens off the hook thread so key presses are never delayed.
-    ts::RequestWorker worker([&assistant](const ts::CancellationToken& cancel) {
-        assistant.handleRequest(cancel);
-    });
+    // A new press, ask or retry, cancels the request still running.
+    ts::RequestWorker worker;
+    const auto ask = [&] {
+        worker.submit([&](const ts::CancellationToken& cancel) { assistant.ask(cancel); });
+    };
+    const auto retry = [&] {
+        worker.submit([&](const ts::CancellationToken& cancel) { assistant.retry(cancel); });
+    };
+
     std::vector<ts::HotkeyBinding> bindings;
     for (const ts::Hotkey& hotkey : config.hotkeys) {
-        bindings.push_back({hotkey, [&worker] { worker.trigger(); }});
+        bindings.push_back({hotkey, ask});
+    }
+    for (const ts::Hotkey& hotkey : config.retryHotkeys) {
+        bindings.push_back({hotkey, retry});
     }
     if (overlay) {
         for (const ts::Hotkey& hotkey : config.overlayToggleHotkeys) {
@@ -58,6 +67,10 @@ int run(int argc, char* argv[]) {
     ts::console::info("Model: {} at {}", config.chat.model, config.chat.baseUrl);
     ts::console::info("Ready. Press {} to ask, Ctrl+C to quit.",
                       ts::describeHotkeys(config.hotkeys));
+    if (!config.retryHotkeys.empty()) {
+        ts::console::info("Press {} to send the last screenshot again.",
+                          ts::describeHotkeys(config.retryHotkeys));
+    }
     if (overlay && !config.overlayToggleHotkeys.empty()) {
         ts::console::info("Press {} to hide or show the answer.",
                           ts::describeHotkeys(config.overlayToggleHotkeys));
