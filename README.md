@@ -146,7 +146,9 @@ AI_HOTKEY=LShift+RShift, Mouse4
 OVERLAY_TOGGLE_HOTKEY=Mouse5, F9
 ```
 
-The same hotkey can't be listed twice, and can't be used for two different actions.
+The same hotkey can't be listed twice, and can't be used for two different actions. Hotkeys that
+would fire together count as the same: `Alt` and `LAlt` clash, because pressing the left Alt
+matches both.
 
 ## 3. Run
 

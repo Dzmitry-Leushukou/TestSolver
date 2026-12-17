@@ -111,10 +111,11 @@ void checkNoSharedHotkeys(const SettingsReader& settings,
         for (auto second = first + 1; second != list.end(); ++second) {
             for (const Hotkey& a : *first->hotkeys) {
                 for (const Hotkey& b : *second->hotkeys) {
-                    if (a.text == b.text) {
+                    if (hotkeysOverlap(a, b)) {
                         throw settings.error(
-                            second->key, std::format("'{}' is also in {}; one key, one action",
-                                                     b.text, first->key));
+                            second->key,
+                            std::format("'{}' overlaps '{}' in {}; one key, one action", b.text,
+                                        a.text, first->key));
                     }
                 }
             }

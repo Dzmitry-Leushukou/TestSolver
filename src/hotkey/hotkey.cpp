@@ -306,6 +306,34 @@ Hotkey parseHotkey(std::string_view text) {
     return hotkey;
 }
 
+bool hotkeysOverlap(const Hotkey& a, const Hotkey& b) {
+    if (a.trigger != b.trigger) {
+        return false;
+    }
+    const auto sidesOverlap = [](ModifierSide x, ModifierSide y) {
+        const auto allows = [](ModifierSide side, bool left, bool right) {
+            switch (side) {
+                case ModifierSide::None:  return !left && !right;
+                case ModifierSide::Any:   return left || right;
+                case ModifierSide::Left:  return left && !right;
+                case ModifierSide::Right: return right && !left;
+                case ModifierSide::Both:  return left && right;
+            }
+            return false;
+        };
+        for (const bool left : {false, true}) {
+            for (const bool right : {false, true}) {
+                if (allows(x, left, right) && allows(y, left, right)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    };
+    return sidesOverlap(a.ctrl, b.ctrl) && sidesOverlap(a.shift, b.shift) &&
+           sidesOverlap(a.alt, b.alt) && sidesOverlap(a.meta, b.meta);
+}
+
 std::vector<Hotkey> parseHotkeyList(std::string_view text) {
     std::vector<Hotkey> hotkeys;
     for (const std::string& entry : split(text, ',')) {
